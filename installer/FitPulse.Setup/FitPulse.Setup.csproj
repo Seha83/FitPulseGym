@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>9.0</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>FitPulseGym_Setup</AssemblyName>
+    <RootNamespace>FitPulse.Setup</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Payload\FitPulseApp.zip" Condition="Exists('Payload\FitPulseApp.zip')">
+      <LogicalName>FitPulse.Setup.Payload.FitPulseApp.zip</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
