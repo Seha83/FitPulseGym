@@ -247,38 +247,61 @@ namespace FitPulse.Business.AI
                 }
             }
 
-            // 2. Spor salonu tarihsel davranış desenleri (modelin kararlı genellemesi için 200 kalibrasyon örneği)
-            for (int i = 0; i < 200; i++)
+            // 2. Spor salonu tarihsel davranış desenleri (gerçekçi sınır/orta durumlar dahil 220 kalibrasyon örneği)
+            for (int i = 0; i < 220; i++)
             {
+                bool ortaSinir = i % 5 == 0;
+                if (ortaSinir)
+                {
+                    int giris = rnd.Next(3, 8);
+                    int gecen = rnd.Next(6, 17);
+                    int kalan = rnd.Next(8, 35);
+                    bool kayip = (giris <= 5 && gecen >= 11) || (rnd.NextDouble() < 0.35);
+                    veri.Add(new ChurnModelInput
+                    {
+                        KalanGun = kalan,
+                        Son30GunGiris = giris,
+                        SonGiristenGecenGun = gecen,
+                        DondurmaSayisi = rnd.Next(0, 2),
+                        ToplamOdemeSayisi = rnd.Next(1, 5),
+                        Yas = rnd.Next(19, 52),
+                        PaketKategorisiKodu = rnd.Next(1, 5),
+                        OlcumKaydiVarMi = rnd.NextDouble() < 0.5 ? 1f : 0f,
+                        KayipOlduMu = kayip
+                    });
+                    continue;
+                }
+
                 bool kayipSenaryosu = i % 2 == 0;
+                bool gurultu = rnd.NextDouble() < 0.06;
                 if (kayipSenaryosu)
                 {
                     veri.Add(new ChurnModelInput
                     {
-                        KalanGun = rnd.Next(0, 18),
-                        Son30GunGiris = rnd.Next(0, 4),
-                        SonGiristenGecenGun = rnd.Next(12, 48),
+                        KalanGun = rnd.Next(0, 22),
+                        Son30GunGiris = rnd.Next(0, 5),
+                        SonGiristenGecenGun = rnd.Next(10, 48),
                         DondurmaSayisi = rnd.Next(0, 3),
-                        ToplamOdemeSayisi = rnd.Next(1, 3),
+                        ToplamOdemeSayisi = rnd.Next(1, 4),
                         Yas = rnd.Next(18, 55),
                         PaketKategorisiKodu = rnd.Next(1, 5),
-                        OlcumKaydiVarMi = rnd.NextDouble() < 0.25 ? 1f : 0f,
-                        KayipOlduMu = true
+                        OlcumKaydiVarMi = rnd.NextDouble() < 0.3 ? 1f : 0f,
+                        KayipOlduMu = !gurultu
                     });
                 }
                 else
                 {
                     veri.Add(new ChurnModelInput
                     {
-                        KalanGun = rnd.Next(20, 300),
-                        Son30GunGiris = rnd.Next(7, 22),
-                        SonGiristenGecenGun = rnd.Next(0, 7),
+                        KalanGun = rnd.Next(18, 300),
+                        Son30GunGiris = rnd.Next(6, 22),
+                        SonGiristenGecenGun = rnd.Next(0, 9),
                         DondurmaSayisi = rnd.Next(0, 2),
                         ToplamOdemeSayisi = rnd.Next(2, 8),
                         Yas = rnd.Next(18, 55),
                         PaketKategorisiKodu = rnd.Next(1, 5),
                         OlcumKaydiVarMi = rnd.NextDouble() < 0.78 ? 1f : 0f,
-                        KayipOlduMu = false
+                        KayipOlduMu = gurultu
                     });
                 }
             }

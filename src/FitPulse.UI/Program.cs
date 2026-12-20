@@ -16,7 +16,7 @@ namespace FitPulse.UI
     internal static class Program
     {
         [STAThread]
-        private static void Main()
+        private static int Main(string[] args)
         {
             try
             {
@@ -34,6 +34,12 @@ namespace FitPulse.UI
                 var ayarlar = AyarYoneticisi.Yukle();
                 UserLookAndFeel.Default.SetSkinStyle(
                     string.IsNullOrWhiteSpace(ayarlar.TemaAdi) ? "The Bezier" : ayarlar.TemaAdi);
+
+                if (args != null && args.Length > 0 && args[0] == "--selftest")
+                {
+                    string cikti = args.Length > 1 ? args[1] : System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "selftest");
+                    return RuntimeVerifier.Calistir(cikti);
+                }
 
                 // Veritabanını hazırla ve ilk açılışta örnek verileri yükle
                 DatabaseSeeder.BaslatVeTohumla();
@@ -54,11 +60,13 @@ namespace FitPulse.UI
                         devamEt = anaForm.OturumKapatildiMi;
                     }
                 }
+                return 0;
             }
             catch (Exception ex)
             {
                 LogYoneticisi.HataYaz("Program.Main", ex);
                 UiHelper.Hata("Uygulama başlatılırken kritik hata oluştu:\n" + ex.Message);
+                return 1;
             }
         }
     }

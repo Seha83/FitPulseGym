@@ -68,15 +68,16 @@ namespace FitPulse.UI.Forms
             }
             pageAna.Groups.Add(grpNav);
 
-            var grpAkilli = new RibbonPageGroup("Akıllı Modüller & PDF");
+            var grpAkilli = new RibbonPageGroup("Akıllı Modüller ve PDF");
             grpAkilli.ItemLinks.Add(RibbonButon("Ders Takvimi", () => ModulAc("dersler")));
-            grpAkilli.ItemLinks.Add(RibbonButon("Ölçüm & BKİ", () => ModulAc("olcumler")));
+            grpAkilli.ItemLinks.Add(RibbonButon("Ölçüm ve BKİ", () => ModulAc("olcumler")));
             grpAkilli.ItemLinks.Add(RibbonButon("Yapay Zeka (ML.NET + AI)", () => ModulAc("yapayzeka")));
             grpAkilli.ItemLinks.Add(RibbonButon("PDF Raporlar", () => ModulAc("raporlar")));
             pageAna.Groups.Add(grpAkilli);
 
-            var grpAraclar = new RibbonPageGroup("Görünüm & Oturum");
+            var grpAraclar = new RibbonPageGroup("Görünüm ve Oturum");
             var skinGallery = new SkinRibbonGalleryBarItem(_ribbon.Manager) { Caption = "Tema" };
+            DevExpress.XtraBars.Helpers.SkinHelper.InitSkinGallery(skinGallery, true);
             skinGallery.GalleryItemClick += (s, e) =>
             {
                 var ayar = AyarYoneticisi.Yukle();

@@ -20,7 +20,7 @@ namespace FitPulse.Business.Concrete
         {
             using (var db = new GymDbContext())
             {
-                return db.UyelikPaketleri.OrderBy(p => p.TabanFiyat).ToList();
+                return db.UyelikPaketleri.ToList().OrderBy(p => p.TabanFiyat).ToList();
             }
         }
 

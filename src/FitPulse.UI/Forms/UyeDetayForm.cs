@@ -48,7 +48,7 @@ namespace FitPulse.UI.Forms
             var tabControl = new XtraTabControl { Dock = DockStyle.Fill };
 
             // Sekme 1: Kişisel & Sağlık Bilgileri
-            var tabBilgi = new XtraTabPage { Text = "Kişisel & Sağlık Bilgileri" };
+            var tabBilgi = new XtraTabPage { Text = "Kişisel ve Sağlık Bilgileri" };
             var pnlSol = new Panel { Dock = DockStyle.Left, Width = 210, Padding = new Padding(14) };
 
             _picFoto = new PictureEdit

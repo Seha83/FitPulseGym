@@ -39,7 +39,7 @@ namespace FitPulse.UI.Modules
             var tabs = new XtraTabControl { Dock = DockStyle.Fill };
 
             // SEKME 1: Yapay Zeka & Tema Ayarları
-            var tabAi = new XtraTabPage { Text = "Yapay Zeka API & Görünüm" };
+            var tabAi = new XtraTabPage { Text = "Yapay Zeka API ve Görünüm" };
             var tbl = new TableLayoutPanel { Dock = DockStyle.Top, Height = 360, ColumnCount = 2, RowCount = 8, Padding = new Padding(18) };
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -107,7 +107,7 @@ namespace FitPulse.UI.Modules
             tabs.TabPages.Add(tabAi);
 
             // SEKME 2: SQLite Veritabanı Yedekleme & Bakım
-            var tabDb = new XtraTabPage { Text = "Veritabanı Yedekleme & Demo Veri" };
+            var tabDb = new XtraTabPage { Text = "Veritabanı Yedekleme ve Demo Veri" };
             var pnlDb = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(18) };
 
             _lblDbYolu = new LabelControl { Text = $"Aktif SQLite Dosyası: {AppPaths.DatabaseFilePath}" };
@@ -158,7 +158,7 @@ namespace FitPulse.UI.Modules
             // SEKME 3: Personel Hesapları (Sadece Yönetici)
             if (AppContextServices.YoneticiMi)
             {
-                var tabPersonel = new XtraTabPage { Text = "Personel & Rol Yönetimi" };
+                var tabPersonel = new XtraTabPage { Text = "Personel ve Rol Yönetimi" };
                 var barP = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46 };
                 var btnPEkle = UiHelper.StilButon("+ Yeni Personel", UiHelper.AccentEmerald, 135);
                 btnPEkle.Click += (s, e) => PersonelEkleDialog();

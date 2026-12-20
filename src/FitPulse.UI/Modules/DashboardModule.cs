@@ -20,7 +20,7 @@ namespace FitPulse.UI.Modules
     /// </summary>
     public class DashboardModule : BaseModuleControl
     {
-        public override string ModulBasligi => "Genel Bakış & Canlı Dashboard";
+        public override string ModulBasligi => "Genel Bakış ve Canlı Dashboard";
 
         private LabelControl _lblAktifUye, _lblAktifUyeAlt;
         private LabelControl _lblBuAyGelir, _lblBuAyGelirAlt;

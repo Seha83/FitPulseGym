@@ -120,7 +120,7 @@ namespace FitPulse.UI.Modules
 
         private XtraTabPage AiKocSekmesiOlustur()
         {
-            var page = new XtraTabPage { Text = "AI Kişisel Antrenör & Program Üretici" };
+            var page = new XtraTabPage { Text = "AI Kişisel Antrenör ve Program Üretici" };
 
             var ustPanel = new PanelControl { Dock = DockStyle.Top, Height = 104, Padding = new Padding(12) };
             var tbl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 2 };

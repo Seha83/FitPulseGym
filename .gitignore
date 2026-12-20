@@ -28,8 +28,10 @@ secrets.json
 logs/
 *.log
 
-# Installer build outputs (keep scripts/source, ignore huge temp artifacts)
+# Installer build outputs (keep scripts/source, ignore large generated binaries)
 installer/staging/
+installer/output/
+installer/FitPulse.Setup/Payload/
 *.msi
 !installer/README.md
 

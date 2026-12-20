@@ -49,7 +49,7 @@ namespace FitPulse.UI.Modules
             var tabs = new XtraTabControl { Dock = DockStyle.Fill };
 
             // --- SEKME 1: ÜYELİK ABONELİKLERİ ---
-            var tabUyelik = new XtraTabPage { Text = "Üye Abonelikleri & Dondurma" };
+            var tabUyelik = new XtraTabPage { Text = "Üye Abonelikleri ve Dondurma" };
             var barUyelik = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46 };
 
             var btnBaslat = UiHelper.StilButon("+ Yeni Üyelik Başlat", UiHelper.AccentEmerald, 155);
