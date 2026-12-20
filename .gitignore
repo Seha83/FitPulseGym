@@ -1,0 +1,39 @@
+# Visual Studio / .NET build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+TestResults/
+packages/
+
+# Sensitive configuration, API keys, and local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+ai-settings.json
+appsettings.Local.json
+secrets.json
+.env
+*.pfx
+*.key
+
+# ML.NET runtime artifacts & local logs
+*.zip
+logs/
+*.log
+
+# Installer build outputs (keep scripts/source, ignore huge temp artifacts)
+installer/staging/
+*.msi
+!installer/README.md
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
