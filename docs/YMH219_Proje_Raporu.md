@@ -7,7 +7,7 @@
 ---
 
 **Proje Adı:** FitPulse Gym Manager — Akıllı Spor Salonu Üyelik ve Yönetim Sistemi  
-**Geliştiren:** [Öğrenci Numarası] [Ad SOYAD]  
+**Geliştiren:** 250541021 İbrahim Seha DOĞAN  
 **Proje Yürütücüleri:** Dr. Öğr. Üyesi V. Cem BAYDOĞAN · Arş. Gör. Beyzanur DURMUŞ  
 **Tarih:** ARALIK – 2026  
 
