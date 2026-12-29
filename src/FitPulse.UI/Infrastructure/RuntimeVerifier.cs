@@ -25,7 +25,12 @@ namespace FitPulse.UI.Infrastructure
         public static int Calistir(string ciktiKlasoru)
         {
             var rapor = new StringBuilder();
-            void Log(string msg) => rapor.AppendLine($"[{DateTime.Now:HH:mm:ss}] {msg}");
+            var raporYolu = Path.Combine(ciktiKlasoru, "selftest_report.txt");
+            void Log(string msg)
+            {
+                rapor.AppendLine($"[{DateTime.Now:HH:mm:ss}] {msg}");
+                try { File.WriteAllText(raporYolu, rapor.ToString(), Encoding.UTF8); } catch { }
+            }
 
             try
             {

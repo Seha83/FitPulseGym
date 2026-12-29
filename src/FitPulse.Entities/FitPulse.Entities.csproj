@@ -3,8 +3,4 @@
     <RootNamespace>FitPulse.Entities</RootNamespace>
     <AssemblyName>FitPulse.Entities</AssemblyName>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-  </ItemGroup>
 </Project>

@@ -24,7 +24,7 @@ namespace FitPulse.UI.Reports
 
         protected FitPulseRaporBase(string raporBasligi, string altBaslik)
         {
-            PaperKind = System.Drawing.Printing.PaperKind.A4;
+            PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
             Margins = new System.Drawing.Printing.Margins(45, 45, 40, 45);
             Font = new Font("Segoe UI", 9.5f);
 

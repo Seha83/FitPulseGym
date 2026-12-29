@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using DevExpress.LookAndFeel;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Alerter;
+using DevExpress.XtraBars.Helpers;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
@@ -17,7 +18,7 @@ using FitPulse.UI.Modules;
 namespace FitPulse.UI.Forms
 {
     /// <summary>
-    /// FitPulse Gym Manager Ana Uygulama Kabuğu (DevExpress RibbonForm + AccordionControl + SkinGallery + AlertControl).
+    /// FitPulse Gym Manager Ana Uygulama Kabuğu (DevExpress 26.2 RibbonForm + Office2019 + WXI + SVG İkonlar + Palette Gallery).
     /// </summary>
     public class AnaForm : RibbonForm
     {
@@ -29,7 +30,7 @@ namespace FitPulse.UI.Forms
         private AccordionControl _accordion;
         private PanelControl _icerikPanel;
         private AlertControl _alertControl;
-        private Timer _saatTimer;
+        private System.Windows.Forms.Timer _saatTimer;
 
         private readonly Dictionary<string, BaseModuleControl> _modulOnbellek = new Dictionary<string, BaseModuleControl>();
         private BaseModuleControl _aktifModul;
@@ -48,45 +49,48 @@ namespace FitPulse.UI.Forms
         {
             _alertControl = new AlertControl { AutoFormDelay = 6000 };
 
-            // 1. DevExpress RibbonControl
+            // 1. DevExpress 26.2 Modern Office2019 RibbonControl
             _ribbon = new RibbonControl
             {
                 Dock = DockStyle.Top,
-                ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False
+                RibbonStyle = RibbonControlStyle.Office2019,
+                ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False,
+                ShowSearchItem = true
             };
 
             var pageAna = new RibbonPage("Yönetim Merkezi");
 
             var grpNav = new RibbonPageGroup("Hızlı Erişim");
-            grpNav.ItemLinks.Add(RibbonButon("Dashboard", () => ModulAc("dashboard")));
-            grpNav.ItemLinks.Add(RibbonButon("Üyeler", () => ModulAc("uyeler")));
+            grpNav.ItemLinks.Add(RibbonButon("Dashboard", "svgimages/business objects/bo_dashboard.svg", () => ModulAc("dashboard"), buyuk: true));
+            grpNav.ItemLinks.Add(RibbonButon("Üyeler", "svgimages/business objects/bo_customer.svg", () => ModulAc("uyeler"), buyuk: true));
             if (AppContextServices.ResepsiyonVeyaUstuMu)
             {
-                grpNav.ItemLinks.Add(RibbonButon("Üyelikler", () => ModulAc("uyelikler")));
-                grpNav.ItemLinks.Add(RibbonButon("Ödemeler", () => ModulAc("odemeler")));
-                grpNav.ItemLinks.Add(RibbonButon("Turnike Giriş", () => ModulAc("giriscikis")));
+                grpNav.ItemLinks.Add(RibbonButon("Üyelikler", "svgimages/dashboards/cards.svg", () => ModulAc("uyelikler")));
+                grpNav.ItemLinks.Add(RibbonButon("Ödemeler", "svgimages/dashboards/currency.svg", () => ModulAc("odemeler")));
+                grpNav.ItemLinks.Add(RibbonButon("Turnike Giriş", "svgimages/business objects/bo_security_permission_navigate.svg", () => ModulAc("giriscikis")));
             }
             pageAna.Groups.Add(grpNav);
 
             var grpAkilli = new RibbonPageGroup("Akıllı Modüller ve PDF");
-            grpAkilli.ItemLinks.Add(RibbonButon("Ders Takvimi", () => ModulAc("dersler")));
-            grpAkilli.ItemLinks.Add(RibbonButon("Ölçüm ve BKİ", () => ModulAc("olcumler")));
-            grpAkilli.ItemLinks.Add(RibbonButon("Yapay Zeka (ML.NET + AI)", () => ModulAc("yapayzeka")));
-            grpAkilli.ItemLinks.Add(RibbonButon("PDF Raporlar", () => ModulAc("raporlar")));
+            grpAkilli.ItemLinks.Add(RibbonButon("Ders Takvimi", "svgimages/business objects/bo_scheduler.svg", () => ModulAc("dersler")));
+            grpAkilli.ItemLinks.Add(RibbonButon("Ölçüm ve BKİ", "svgimages/business objects/bo_kpi_scorecard.svg", () => ModulAc("olcumler")));
+            grpAkilli.ItemLinks.Add(RibbonButon("Yapay Zeka", "svgimages/dashboards/dashboarddesigner.svg", () => ModulAc("yapayzeka"), buyuk: true));
+            grpAkilli.ItemLinks.Add(RibbonButon("PDF Raporlar", "svgimages/diagramicons/exporttopdf.svg", () => ModulAc("raporlar"), buyuk: true));
             pageAna.Groups.Add(grpAkilli);
 
             var grpAraclar = new RibbonPageGroup("Görünüm ve Oturum");
             var skinGallery = new SkinRibbonGalleryBarItem(_ribbon.Manager) { Caption = "Tema" };
-            DevExpress.XtraBars.Helpers.SkinHelper.InitSkinGallery(skinGallery, true);
-            skinGallery.GalleryItemClick += (s, e) =>
-            {
-                var ayar = AyarYoneticisi.Yukle();
-                ayar.TemaAdi = UserLookAndFeel.Default.SkinName;
-                AyarYoneticisi.Kaydet(ayar);
-            };
+            SkinHelper.InitSkinGallery(skinGallery, true);
+            skinGallery.GalleryItemClick += (s, e) => TemaTercihiniKaydet();
+
+            var paletteGallery = new SkinPaletteRibbonGalleryBarItem(_ribbon.Manager) { Caption = "Renk Paleti" };
+            SkinHelper.InitSkinPaletteGallery(paletteGallery);
+            paletteGallery.GalleryItemClick += (s, e) => TemaTercihiniKaydet();
+
             grpAraclar.ItemLinks.Add(skinGallery);
-            grpAraclar.ItemLinks.Add(RibbonButon("Verileri Yenile", () => _aktifModul?.VerileriYenile()));
-            grpAraclar.ItemLinks.Add(RibbonButon("Oturumu Kapat", () => { OturumKapatildiMi = true; Close(); }));
+            grpAraclar.ItemLinks.Add(paletteGallery);
+            grpAraclar.ItemLinks.Add(RibbonButon("Verileri Yenile", "svgimages/dashboards/resetlayoutoptions.svg", () => _aktifModul?.VerileriYenile()));
+            grpAraclar.ItemLinks.Add(RibbonButon("Oturumu Kapat", "svgimages/business objects/bo_security_permission_action.svg", () => { OturumKapatildiMi = true; Close(); }));
             pageAna.Groups.Add(grpAraclar);
 
             _ribbon.Pages.Add(pageAna);
@@ -95,8 +99,8 @@ namespace FitPulse.UI.Forms
             // 2. Durum Çubuğu (RibbonStatusBar)
             _statusBar = new RibbonStatusBar(_ribbon) { Dock = DockStyle.Bottom };
             var u = AppContextServices.AktifKullanici;
-            _lblDurumKullanici = new BarStaticItem { Caption = $"👤 {u?.AdSoyad} ({u?.RolBilgisiGetir()})" };
-            _lblDurumModul = new BarStaticItem { Caption = "Modül: Dashboard" };
+            _lblDurumKullanici = new BarStaticItem { Caption = $"Kullanıcı: {u?.AdSoyad} ({u?.RolBilgisiGetir()})" };
+            _lblDurumModul = new BarStaticItem { Caption = "Aktif Modül: Genel Bakış" };
             _lblDurumSaat = new BarStaticItem { Caption = DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss"), Alignment = BarItemLinkAlignment.Right };
             _ribbon.Items.AddRange(new BarItem[] { _lblDurumKullanici, _lblDurumModul, _lblDurumSaat });
             _statusBar.ItemLinks.Add(_lblDurumKullanici);
@@ -104,36 +108,37 @@ namespace FitPulse.UI.Forms
             _statusBar.ItemLinks.Add(_lblDurumSaat);
             StatusBar = _statusBar;
 
-            // 3. Sol Navigasyon (AccordionControl)
+            // 3. Sol Navigasyon (AccordionControl + SVG İkonlar)
             _accordion = new AccordionControl
             {
                 Dock = DockStyle.Left,
-                Width = 235,
+                Width = 240,
                 ScrollBarMode = ScrollBarMode.Auto,
                 AllowItemSelection = true
             };
+            _accordion.OptionsHamburgerMenu.DisplayMode = AccordionControlDisplayMode.Inline;
 
             var gGenel = AccordionGrup("GENEL YÖNETİM");
-            gGenel.Elements.Add(AccordionOge("📊 Genel Bakış (Dashboard)", "dashboard"));
-            gGenel.Elements.Add(AccordionOge("👥 Üye Yönetimi", "uyeler"));
+            gGenel.Elements.Add(AccordionOge("Genel Bakış (Dashboard)", "dashboard", "svgimages/business objects/bo_dashboard.svg"));
+            gGenel.Elements.Add(AccordionOge("Üye Yönetimi", "uyeler", "svgimages/business objects/bo_customer.svg"));
             if (AppContextServices.ResepsiyonVeyaUstuMu)
             {
-                gGenel.Elements.Add(AccordionOge("🪪 Üyelikler & Paketler", "uyelikler"));
-                gGenel.Elements.Add(AccordionOge("💳 Ödeme & Kasa", "odemeler"));
-                gGenel.Elements.Add(AccordionOge("🚪 Turnike Giriş-Çıkış", "giriscikis"));
+                gGenel.Elements.Add(AccordionOge("Üyelikler ve Paketler", "uyelikler", "svgimages/dashboards/cards.svg"));
+                gGenel.Elements.Add(AccordionOge("Ödeme ve Kasa", "odemeler", "svgimages/dashboards/currency.svg"));
+                gGenel.Elements.Add(AccordionOge("Turnike Giriş-Çıkış", "giriscikis", "svgimages/business objects/bo_security_permission_navigate.svg"));
             }
             _accordion.Elements.Add(gGenel);
 
-            var gSpor = AccordionGrup("ANTRENMAN & GELİŞİM");
-            gSpor.Elements.Add(AccordionOge("📅 Grup Dersleri & Takvim", "dersler"));
-            gSpor.Elements.Add(AccordionOge("🏋️ Antrenör Kadrosu", "antrenorler"));
-            gSpor.Elements.Add(AccordionOge("📏 Vücut Ölçüm & BKİ", "olcumler"));
+            var gSpor = AccordionGrup("ANTRENMAN VE GELİŞİM");
+            gSpor.Elements.Add(AccordionOge("Grup Dersleri ve Takvim", "dersler", "svgimages/business objects/bo_scheduler.svg"));
+            gSpor.Elements.Add(AccordionOge("Antrenör Kadrosu", "antrenorler", "svgimages/business objects/bo_person.svg"));
+            gSpor.Elements.Add(AccordionOge("Vücut Ölçüm ve BKİ", "olcumler", "svgimages/business objects/bo_kpi_scorecard.svg"));
             _accordion.Elements.Add(gSpor);
 
-            var gAkilli = AccordionGrup("YAPAY ZEKA & RAPORLAMA");
-            gAkilli.Elements.Add(AccordionOge("🤖 Yapay Zeka Merkezi", "yapayzeka"));
-            gAkilli.Elements.Add(AccordionOge("📄 Resmi PDF Raporlar", "raporlar"));
-            gAkilli.Elements.Add(AccordionOge("⚙️ Sistem & AI Ayarları", "ayarlar"));
+            var gAkilli = AccordionGrup("YAPAY ZEKA VE RAPORLAMA");
+            gAkilli.Elements.Add(AccordionOge("Yapay Zeka Merkezi", "yapayzeka", "svgimages/dashboards/dashboarddesigner.svg"));
+            gAkilli.Elements.Add(AccordionOge("Resmi PDF Raporlar", "raporlar", "svgimages/diagramicons/exporttopdf.svg"));
+            gAkilli.Elements.Add(AccordionOge("Sistem ve AI Ayarları", "ayarlar", "svgimages/business objects/bo_mydetails.svg"));
             _accordion.Elements.Add(gAkilli);
 
             _accordion.ElementClick += (s, e) =>
@@ -154,12 +159,19 @@ namespace FitPulse.UI.Forms
             Controls.Add(_ribbon);
             Controls.Add(_statusBar);
 
-            // Saat zamanlayıcı
-            _saatTimer = new Timer { Interval = 1000 };
+            _saatTimer = new System.Windows.Forms.Timer { Interval = 1000 };
             _saatTimer.Tick += (s, e) => _lblDurumSaat.Caption = DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss");
             _saatTimer.Start();
 
             ModulAc("dashboard");
+        }
+
+        private static void TemaTercihiniKaydet()
+        {
+            var ayar = AyarYoneticisi.Yukle();
+            ayar.TemaAdi = UserLookAndFeel.Default.SkinName;
+            ayar.PaletAdi = UserLookAndFeel.Default.ActiveSvgPaletteName;
+            AyarYoneticisi.Kaydet(ayar);
         }
 
         private void AnaForm_Shown(object sender, EventArgs e)
@@ -182,9 +194,18 @@ namespace FitPulse.UI.Forms
             catch { }
         }
 
-        private BarButtonItem RibbonButon(string baslik, Action tikla)
+        private BarButtonItem RibbonButon(string baslik, string svgKey, Action tikla, bool buyuk = false)
         {
-            var btn = new BarButtonItem(_ribbon.Manager, baslik);
+            var btn = new BarButtonItem(_ribbon.Manager, baslik)
+            {
+                RibbonStyle = buyuk ? RibbonItemStyles.Large : RibbonItemStyles.SmallWithText
+            };
+            var svg = UiHelper.SvgIkon(svgKey);
+            if (svg != null)
+            {
+                btn.ImageOptions.SvgImage = svg;
+                btn.ImageOptions.SvgImageSize = buyuk ? new Size(28, 28) : new Size(16, 16);
+            }
             btn.ItemClick += (s, e) => tikla();
             return btn;
         }
@@ -199,14 +220,21 @@ namespace FitPulse.UI.Forms
             };
         }
 
-        private static AccordionControlElement AccordionOge(string baslik, string anahtar)
+        private static AccordionControlElement AccordionOge(string baslik, string anahtar, string svgKey)
         {
-            return new AccordionControlElement
+            var el = new AccordionControlElement
             {
                 Style = ElementStyle.Item,
                 Text = baslik,
                 Tag = anahtar
             };
+            var svg = UiHelper.SvgIkon(svgKey);
+            if (svg != null)
+            {
+                el.ImageOptions.SvgImage = svg;
+                el.ImageOptions.SvgImageSize = new Size(18, 18);
+            }
+            return el;
         }
 
         private void ModulAc(string anahtar)

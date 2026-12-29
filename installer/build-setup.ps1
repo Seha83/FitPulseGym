@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$releaseDir = Join-Path $root "src\FitPulse.UI\bin\Release\net48"
+$releaseDir = Join-Path $root "src\FitPulse.UI\bin\Release\net10.0-windows"
 $payloadDir = Join-Path $PSScriptRoot "FitPulse.Setup\Payload"
 $zipPath = Join-Path $payloadDir "FitPulseApp.zip"
 $outDir = Join-Path $PSScriptRoot "output"

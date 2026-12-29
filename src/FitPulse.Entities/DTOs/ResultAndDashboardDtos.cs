@@ -111,7 +111,8 @@ namespace FitPulse.Entities.DTOs
         public string GeminiModel { get; set; } = "gemini-2.0-flash";
         public string OpenAiApiKey { get; set; } = string.Empty;
         public string OpenAiModel { get; set; } = "gpt-4o-mini";
-        public string TemaAdi { get; set; } = "The Bezier";
+        public string TemaAdi { get; set; } = "WXI";
+        public string PaletAdi { get; set; } = "Default";
     }
 
     public class AiYanitDto

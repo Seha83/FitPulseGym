@@ -1,11 +1,11 @@
 using System;
+using System.Drawing;
 using System.Globalization;
-using System.Net;
 using System.Threading;
 using System.Windows.Forms;
 using DevExpress.LookAndFeel;
-using DevExpress.Skins;
 using DevExpress.UserSkins;
+using DevExpress.XtraEditors;
 using FitPulse.Business.Utilities;
 using FitPulse.DataAccess.Context;
 using FitPulse.UI.Forms;
@@ -20,7 +20,6 @@ namespace FitPulse.UI
         {
             try
             {
-                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
                 var tr = new CultureInfo("tr-TR");
                 Thread.CurrentThread.CurrentCulture = tr;
                 Thread.CurrentThread.CurrentUICulture = tr;
@@ -28,12 +27,26 @@ namespace FitPulse.UI
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 
+                // DevExpress 26.2 Modern WinForms + WXI Fluent ayarları
+                WindowsFormsSettings.EnableFormSkins();
+                WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.5f);
                 BonusSkins.Register();
-                SkinManager.EnableFormSkins();
 
                 var ayarlar = AyarYoneticisi.Yukle();
-                UserLookAndFeel.Default.SetSkinStyle(
-                    string.IsNullOrWhiteSpace(ayarlar.TemaAdi) ? "The Bezier" : ayarlar.TemaAdi);
+                string tema = string.IsNullOrWhiteSpace(ayarlar.TemaAdi) ? "WXI" : ayarlar.TemaAdi;
+                string palet = string.IsNullOrWhiteSpace(ayarlar.PaletAdi) ? "Default" : ayarlar.PaletAdi;
+
+                // Eski 18.1 ayarından geçişte otomatik olarak modern WXI temasına yükselt
+                if (tema == "The Bezier" && string.IsNullOrWhiteSpace(ayarlar.PaletAdi))
+                {
+                    tema = "WXI";
+                    palet = "Default";
+                    ayarlar.TemaAdi = tema;
+                    ayarlar.PaletAdi = palet;
+                    AyarYoneticisi.Kaydet(ayarlar);
+                }
+
+                UserLookAndFeel.Default.SetSkinStyle(tema, palet);
 
                 if (args != null && args.Length > 0 && args[0] == "--selftest")
                 {

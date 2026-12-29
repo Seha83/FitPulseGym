@@ -19,7 +19,7 @@ namespace FitPulse.UI.Modules
         public override string ModulBasligi => "Grup Dersleri & PT Takvimi";
 
         private SchedulerControl _scheduler;
-        private SchedulerStorage _storage;
+        private SchedulerDataStorage _storage;
         private GridControl _gridDersler;
         private GridView _viewDersler;
 
@@ -57,11 +57,11 @@ namespace FitPulse.UI.Modules
 
             var split = new SplitContainerControl { Dock = DockStyle.Fill, Horizontal = false, SplitterPosition = 330 };
 
-            _storage = new SchedulerStorage();
+            _storage = new SchedulerDataStorage();
             _scheduler = new SchedulerControl
             {
                 Dock = DockStyle.Fill,
-                Storage = _storage,
+                DataStorage = _storage,
                 Start = DateTime.Today,
                 ActiveViewType = SchedulerViewType.WorkWeek
             };

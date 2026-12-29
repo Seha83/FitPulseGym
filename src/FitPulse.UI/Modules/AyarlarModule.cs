@@ -20,7 +20,7 @@ namespace FitPulse.UI.Modules
     {
         public override string ModulBasligi => "Sistem, Yapay Zeka ve Veritabanı Ayarları";
 
-        private ComboBoxEdit _cmbSaglayici, _cmbTema;
+        private ComboBoxEdit _cmbSaglayici, _cmbTema, _cmbPalet;
         private TextEdit _txtGeminiKey, _txtGeminiModel, _txtOpenAiKey, _txtOpenAiModel;
         private LabelControl _lblDbYolu;
         private GridControl _gridPersonel;
@@ -40,7 +40,7 @@ namespace FitPulse.UI.Modules
 
             // SEKME 1: Yapay Zeka & Tema Ayarları
             var tabAi = new XtraTabPage { Text = "Yapay Zeka API ve Görünüm" };
-            var tbl = new TableLayoutPanel { Dock = DockStyle.Top, Height = 360, ColumnCount = 2, RowCount = 8, Padding = new Padding(18) };
+            var tbl = new TableLayoutPanel { Dock = DockStyle.Top, Height = 395, ColumnCount = 2, RowCount = 9, Padding = new Padding(18) };
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210));
             tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
@@ -63,13 +63,20 @@ namespace FitPulse.UI.Modules
             _cmbTema = new ComboBoxEdit { Dock = DockStyle.Fill };
             _cmbTema.Properties.Items.AddRange(new[]
             {
-                "The Bezier", "Office 2016 Colorful", "Office 2016 Dark",
-                "Office 2016 Black", "Visual Studio 2013 Dark", "Visual Studio 2013 Blue", "DevExpress Style"
+                "WXI", "WXI Compact", "Office 2019 Colorful", "Office 2019 Black",
+                "Office 2019 Dark Gray", "Basic", "The Bezier", "Visual Studio 2013 Dark"
             });
             _cmbTema.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
 
+            _cmbPalet = new ComboBoxEdit { Dock = DockStyle.Fill };
+            _cmbPalet.Properties.Items.AddRange(new[]
+            {
+                "Default", "Darkness", "Freshness", "Clearness", "Sharpness", "Calmness"
+            });
+            _cmbPalet.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+
             var flow = new FlowLayoutPanel { Dock = DockStyle.Fill };
-            var btnKaydet = UiHelper.StilButon("Ayarları Kaydet & Uygula", UiHelper.AccentEmerald, 185);
+            var btnKaydet = UiHelper.StilButon("Ayarları Kaydet ve Uygula", UiHelper.AccentEmerald, 195);
             btnKaydet.Click += (s, e) => AyarlariKaydet();
 
             var btnTest = UiHelper.StilButon("AI Bağlantısını Test Et", UiHelper.AccentBlue, 175);
@@ -88,7 +95,7 @@ namespace FitPulse.UI.Modules
 
             var lblGuvenlik = new LabelControl
             {
-                Text = $"🔒 Güvenlik: API anahtarları yalnızca bu bilgisayarda ({AppPaths.AiSettingsFilePath}) saklanır ve GitHub'a yüklenmez.",
+                Text = $"Güvenlik: API anahtarları yalnızca bu bilgisayarda ({AppPaths.AiSettingsFilePath}) saklanır ve GitHub'a yüklenmez.",
                 AutoSizeMode = LabelAutoSizeMode.Vertical,
                 Dock = DockStyle.Fill
             };
@@ -99,9 +106,10 @@ namespace FitPulse.UI.Modules
             tbl.Controls.Add(new LabelControl { Text = "Gemini Model Adı:" }, 0, 2); tbl.Controls.Add(_txtGeminiModel, 1, 2);
             tbl.Controls.Add(new LabelControl { Text = "OpenAI API Key:" }, 0, 3); tbl.Controls.Add(_txtOpenAiKey, 1, 3);
             tbl.Controls.Add(new LabelControl { Text = "OpenAI Model Adı:" }, 0, 4); tbl.Controls.Add(_txtOpenAiModel, 1, 4);
-            tbl.Controls.Add(new LabelControl { Text = "DevExpress Arayüz Teması:" }, 0, 5); tbl.Controls.Add(_cmbTema, 1, 5);
-            tbl.Controls.Add(flow, 1, 6);
-            tbl.Controls.Add(lblGuvenlik, 0, 7); tbl.SetColumnSpan(lblGuvenlik, 2);
+            tbl.Controls.Add(new LabelControl { Text = "DevExpress 26.2 Teması:" }, 0, 5); tbl.Controls.Add(_cmbTema, 1, 5);
+            tbl.Controls.Add(new LabelControl { Text = "WXI Renk Paleti:" }, 0, 6); tbl.Controls.Add(_cmbPalet, 1, 6);
+            tbl.Controls.Add(flow, 1, 7);
+            tbl.Controls.Add(lblGuvenlik, 0, 8); tbl.SetColumnSpan(lblGuvenlik, 2);
 
             tabAi.Controls.Add(tbl);
             tabs.TabPages.Add(tabAi);
@@ -196,7 +204,8 @@ namespace FitPulse.UI.Modules
                 GeminiModel = _txtGeminiModel.Text.Trim(),
                 OpenAiApiKey = _txtOpenAiKey.Text.Trim(),
                 OpenAiModel = _txtOpenAiModel.Text.Trim(),
-                TemaAdi = string.IsNullOrWhiteSpace(_cmbTema.Text) ? "The Bezier" : _cmbTema.Text
+                TemaAdi = string.IsNullOrWhiteSpace(_cmbTema.Text) ? "WXI" : _cmbTema.Text,
+                PaletAdi = string.IsNullOrWhiteSpace(_cmbPalet.Text) ? "Default" : _cmbPalet.Text
             };
         }
 
@@ -204,7 +213,7 @@ namespace FitPulse.UI.Modules
         {
             var ayar = EkrandanAyarlariOku();
             AyarYoneticisi.Kaydet(ayar);
-            UserLookAndFeel.Default.SetSkinStyle(ayar.TemaAdi);
+            UserLookAndFeel.Default.SetSkinStyle(ayar.TemaAdi, ayar.PaletAdi);
             UiHelper.Bilgi("Ayarlar ve görünüm teması kaydedildi.");
         }
 
@@ -258,7 +267,8 @@ namespace FitPulse.UI.Modules
             _txtGeminiModel.Text = ayar.GeminiModel;
             _txtOpenAiKey.Text = ayar.OpenAiApiKey;
             _txtOpenAiModel.Text = ayar.OpenAiModel;
-            _cmbTema.SelectedItem = ayar.TemaAdi;
+            _cmbTema.SelectedItem = string.IsNullOrWhiteSpace(ayar.TemaAdi) ? "WXI" : ayar.TemaAdi;
+            _cmbPalet.SelectedItem = string.IsNullOrWhiteSpace(ayar.PaletAdi) ? "Default" : ayar.PaletAdi;
 
             if (_gridPersonel != null)
             {

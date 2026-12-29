@@ -65,7 +65,7 @@ namespace FitPulse.Setup
 
         public SetupWizardForm()
         {
-            Text = "FitPulse Gym Manager v1.0 — Kurulum Sihirbazı";
+            Text = "FitPulse Gym Manager v2.0 — Kurulum Sihirbazı";
             ClientSize = new Size(640, 420);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -100,7 +100,7 @@ namespace FitPulse.Setup
 
             header.Controls.Add(new Label
             {
-                Text = "Akıllı Spor Salonu Üyelik ve Yönetim Sistemi (Sürüm 1.0 • SQLite + ML.NET + DevExpress)",
+                Text = "Akıllı Spor Salonu Üyelik ve Yönetim Sistemi (Sürüm 2.0 • .NET 10 + DevExpress 26.2 + ML.NET 4)",
                 ForeColor = Color.FromArgb(203, 213, 225),
                 Font = new Font("Segoe UI", 8.8f),
                 AutoSize = true,
@@ -166,11 +166,11 @@ namespace FitPulse.Setup
                 {
                     Text = "Bu sihirbaz FitPulse Gym Manager masaüstü uygulamasını bilgisayarınıza kuracaktır.\n\n" +
                            "Kurulum içeriği ve teknik özellikler:\n" +
-                           "  • DevExpress 18.1 Modern Masaüstü Arayüzü\n" +
-                           "  • SQLite + Entity Framework Core (Harici veritabanı sunucusu gerektirmez)\n" +
-                           "  • Çevrimdışı ML.NET FastTree Üye Kayıp Riski Tahmin Motoru\n" +
+                           "  • DevExpress 26.2 WXI Modern Masaüstü Arayüzü (.NET 10 + DirectX)\n" +
+                           "  • SQLite + Entity Framework Core 10 (Harici veritabanı sunucusu gerektirmez)\n" +
+                           "  • Çevrimdışı ML.NET 4 FastTree Üye Kayıp Riski Tahmin Motoru\n" +
                            "  • Google Gemini / OpenAI AI Koç ve Doğal Dil Yönetici Asistanı\n" +
-                           "  • DevExpress XtraReports Resmi PDF Raporlama\n\n" +
+                           "  • DevExpress 26.2 XtraReports Resmi PDF Raporlama\n\n" +
                            "Devam etmek için 'İleri' butonuna tıklayın.",
                     Font = new Font("Segoe UI", 9.5f),
                     Size = new Size(580, 210),

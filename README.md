@@ -3,7 +3,7 @@
 **YMH219 — Nesne Tabanlı Programlama (2. Sınıf) Dönem Projesi**  
 Fırat Üniversitesi · Teknoloji Fakültesi · Yazılım Mühendisliği Bölümü
 
-FitPulse Gym Manager; **C#**, **DevExpress 18.1 WinForms**, **SQLite + Entity Framework Core**, **çevrimdışı ML.NET (FastTree)** ve **Google Gemini / OpenAI API** teknolojileriyle 4 katmanlı nesne tabanlı mimaride geliştirilmiş kapsamlı bir masaüstü spor salonu otomasyonudur.
+FitPulse Gym Manager; **C#**, **Visual Studio 2026**, **`.NET 10` (`net10.0-windows`)**, **DevExpress 26.2.3 WinForms (WXI Windows 11 Fluent + DirectX + SVG İkonlar)**, **SQLite + Entity Framework Core 10**, **çevrimdışı ML.NET 4 (FastTree)** ve **Google Gemini / OpenAI API** teknolojileriyle 4 katmanlı nesne tabanlı mimaride geliştirilmiş kapsamlı bir masaüstü spor salonu otomasyonudur.
 
 ---
 
@@ -35,7 +35,7 @@ FitPulseGym/
 │   ├── FitPulse.Entities/     # Soyut sınıflar (BaseEntity, Kisi), somut varlıklar, enumlar, DTO'lar
 │   ├── FitPulse.DataAccess/   # EF Core SQLite GymDbContext (11 tablo), GenericRepository<T>, UnitOfWork, Seeder
 │   ├── FitPulse.Business/     # Servisler, polimorfik fiyat stratejileri, özel istisnalar, ML.NET & AI Providers
-│   └── FitPulse.UI/           # DevExpress 18.1 RibbonForm, 10 modül, 4 XtraReports PDF, PdfViewer
+│   └── FitPulse.UI/           # DevExpress 26.2.3 WXI RibbonForm, SVG ikonlar, 10 modül, 4 XtraReports PDF, PdfViewer
 ├── installer/                 # FitPulseGym_Setup.exe kurulum sihirbazı projesi ve derleme betiği
 └── docs/                      # YMH219 proje raporu, UML diyagramları, ekran görüntüleri, örnek PDF'ler
 ```
@@ -51,8 +51,8 @@ FitPulseGym/
 ## 🚀 Kurulum ve Çalıştırma
 
 ### Ön Koşullar
-- Windows 10 / 11 (x64) ve `.NET Framework 4.8`
-- Geliştirme için: **Visual Studio 2026** (veya .NET SDK) + **DevExpress 18.1.6** yerel NuGet paketi
+- Windows 10 / 11 (x64) ve **`.NET 10 Desktop Runtime`**
+- Geliştirme için: **Visual Studio 2026** + **DevExpress 26.2.3** (Unified Installer / yerel NuGet akışı)
 
 ### Kaynak Koddan Çalıştırma
 ```powershell
@@ -60,7 +60,7 @@ git clone <repo-url>
 cd FitPulseGym
 dotnet restore FitPulseGym.sln
 dotnet build FitPulseGym.sln -c Release
-.\src\FitPulse.UI\bin\Release\net48\FitPulse.UI.exe
+.\src\FitPulse.UI\bin\Release\net10.0-windows\FitPulse.UI.exe
 ```
 
 ### Hazır Kurulum (Setup `.exe`)

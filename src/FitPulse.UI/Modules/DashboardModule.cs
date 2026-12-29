@@ -52,7 +52,7 @@ namespace FitPulse.UI.Modules
                 ColumnCount = 1,
                 RowCount = 3
             };
-            anaTablo.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
+            anaTablo.RowStyles.Add(new RowStyle(SizeType.Absolute, 122));
             anaTablo.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
             anaTablo.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
 
@@ -243,7 +243,8 @@ namespace FitPulse.UI.Modules
             var paketSeri = new Series("Paketler", ViewType.Doughnut);
             foreach (var p in ozet.PaketDagilimi)
                 paketSeri.Points.Add(new SeriesPoint(p.PaketAdi, p.UyeSayisi));
-            paketSeri.Label.TextPattern = "{A}: {V}";
+            paketSeri.Label.TextPattern = "{VP:P0}";
+            paketSeri.LegendTextPattern = "{A} ({V})";
             _chartPaket.Series.Add(paketSeri);
             _chartPaket.Legend.Visibility = DevExpress.Utils.DefaultBoolean.True;
 

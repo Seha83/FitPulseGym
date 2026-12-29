@@ -36,11 +36,11 @@ Uygulama 10 ana modül, 11 ilişkili veritabanı tablosu, 3 kullanıcı rolü (Y
 ### 1.4. Kullanılan Teknolojiler
 | Alan | Teknoloji / Sürüm | Açıklama |
 |---|---|---|
-| Geliştirme Ortamı & Dil | Visual Studio 2026, C# 9.0, `.NET Framework 4.8 (x64)` | WinForms masaüstü uygulaması |
-| Arayüz & Raporlama | DevExpress 18.1.6 (`Win`, `BonusSkins`, `Charts`, `Gauges`, `Scheduler`, `Reporting`, `PdfViewer`) | Kurumsal masaüstü UI, grafik, takvim ve PDF motoru |
-| Veritabanı & ORM | SQLite + Entity Framework Core 3.1.32 | Kurulumsuz, taşınabilir 11 tablolu ilişkisel veritabanı |
-| Yerel Yapay Zeka | Microsoft.ML 3.0.1 + `Microsoft.ML.FastTree` | Çevrimdışı üye kayıp riski (Churn) sınıflandırması |
-| Bulut Yapay Zeka | Google Gemini API & OpenAI API (`HttpClient`, TLS 1.2) + Yerel Fallback | AI Kişisel Antrenör & Doğal Dil Yönetici Asistanı |
+| Geliştirme Ortamı & Dil | Visual Studio 2026, C#, `.NET 10` (`net10.0-windows`, `x64`) | Modern WinForms masaüstü uygulaması |
+| Arayüz & Raporlama | DevExpress 26.2.3 (`Win.Design`, `BonusSkins`, `WXI Fluent`, `DirectX`, `Charts`, `Gauges`, `Scheduler`, `Reporting`, `PdfViewer`) | Kurumsal masaüstü UI, SVG ikonlar, canlı tema/palet, grafik, takvim ve PDF motoru |
+| Veritabanı & ORM | SQLite + Entity Framework Core 10.0 | Kurulumsuz, taşınabilir 11 tablolu ilişkisel veritabanı |
+| Yerel Yapay Zeka | Microsoft.ML 4.0 + `Microsoft.ML.FastTree` | Çevrimdışı üye kayıp riski (Churn) sınıflandırması |
+| Bulut Yapay Zeka | Google Gemini API & OpenAI API (`HttpClient`) + Yerel Fallback | AI Kişisel Antrenör & Doğal Dil Yönetici Asistanı |
 | Sürüm Kontrolü & Dağıtım | Git & GitHub, Özel Windows Setup Sihirbazı (`.exe`) | Aşamalı commit geçmişi ve tek tık kurulum |
 
 ---
@@ -62,7 +62,7 @@ Uygulama 10 ana modül, 11 ilişkili veritabanı tablosu, 3 kullanıcı rolü (Y
 | **Faz 2** | EF Core SQLite 11 Tablo, GenericRepository, UnitOfWork, Seeder | | ████ | ██ | | | |
 | **Faz 3** | İş Mantığı Servisleri, Polimorfik Stratejiler, Özel İstisnalar | | | ████ | ██ | | |
 | **Faz 4** | Hibrit AI: ML.NET FastTree Churn & Gemini/OpenAI Sağlayıcılar | | | | ████ | | |
-| **Faz 5** | DevExpress 18.1 RibbonForm, Dashboard ve 10 Modül Arayüzü | | | | ██ | ████ | |
+| **Faz 5** | DevExpress 26.2 WXI RibbonForm, Dashboard ve 10 Modül Arayüzü | | | | ██ | ████ | |
 | **Faz 6** | DevExpress XtraReports (4 PDF) ve PdfViewer Entegrasyonu | | | | | ██ | ██ |
 | **Faz 7** | Uçtan Uca Test, Setup `.exe`, GitHub & YMH219 Raporu | | | | | | ████ |
 
@@ -300,9 +300,9 @@ Proje kaynak kodlarıyla birlikte bağımsız Windows kurulum paketi **`installe
 
 ## 6. SONUÇ VE DEĞERLENDİRME
 
-- **Genel Değerlendirme:** FitPulse Gym Manager; 4 katmanlı OOP mimarisi, sıfır kurulum gerektiren 11 tablolu SQLite veritabanı, zengin DevExpress 18.1 görsel bileşenleri, gerçek çalışan ML.NET + Bulut AI hibrit motoru ve 4 resmi PDF çıktısıyla kapsamlı ve canlı demoda kesintisiz çalışan bir masaüstü sistem olmuştur.
+- **Genel Değerlendirme:** FitPulse Gym Manager; 4 katmanlı OOP mimarisi, sıfır kurulum gerektiren 11 tablolu SQLite + EF Core 10 veritabanı, modern DevExpress 26.2 WXI görsel bileşenleri (DirectX, SVG ikonlar, canlı palet galerisi), gerçek çalışan ML.NET 4 + Bulut AI hibrit motoru ve 4 resmi PDF çıktısıyla kapsamlı ve canlı demoda kesintisiz çalışan bir masaüstü sistem olmuştur.
 - **Karşılaşılan Zorluklar ve Çözümler:**
-  1. *DevExpress 18.1 ve ML.NET Platform Uyumu:* DevExpress 18.1'in `.NET Framework` hedeflemesi ile ML.NET'in 64-bit gereksinimi `.NET Framework 4.8 + x64` yapılandırmasıyla sorunsuz birleştirildi.
+  1. *DevExpress 26.2 + .NET 10 Yükseltmesi:* `DevExpress.Drawing.Printing.DXPaperKind` rapor API'si, modern `SchedulerDataStorage`, `PerMonitorV2` DPI ayarı ve `WXI` DirectX temasına uyarlama yapılarak sıfır hata ile derlendi.
   2. *EF Core SQLite `decimal` Sıralama Kısıtı:* SQLite sağlayıcısının `ORDER BY decimal` desteklememesi çalışma zamanı testinde tespit edilip LINQ-to-Objects sıralamasıyla giderildi.
   3. *API Anahtarı Güvenliği ve Çevrimdışı Dayanıklılık:* API anahtarları `%LocalAppData%` içine taşındı ve internet/anahtar yokluğunda `LocalFallbackAiProvider` devreye alınarak uygulamanın hata vermesi önlendi.
 - **Yapay Zeka Kullanımı Beyanı:** Bu projede yapay zeka hem uygulamanın zorunlu fonksiyonel bileşeni olarak (**ML.NET FastTree** + **Google Gemini / OpenAI API**) hem de geliştirme ve dokümantasyon sürecinde kod inceleme/mimari planlama desteği olarak kullanılmıştır.

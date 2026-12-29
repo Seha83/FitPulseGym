@@ -66,7 +66,7 @@ namespace FitPulse.UI.Forms
 
             var lblOzellikler = new Label
             {
-                Text = "• DevExpress 18.1 Modern Arayüz\n• SQLite + EF Core (11 Tablo)\n• ML.NET Kayıp Riski Tahmini\n• Gemini / OpenAI AI Koç\n• Resmi XtraReports PDF Çıktıları",
+                Text = "• DevExpress 26.2 WXI Modern Arayüz\n• .NET 10 + EF Core 10 (11 Tablo)\n• ML.NET 4 Kayıp Riski Tahmini\n• Gemini / OpenAI AI Koç\n• Resmi XtraReports PDF Çıktıları",
                 ForeColor = Color.FromArgb(148, 163, 184),
                 Font = new Font("Segoe UI", 9f),
                 AutoSize = true,

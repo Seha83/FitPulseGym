@@ -41,7 +41,6 @@ namespace FitPulse.Business.AI
             if (string.IsNullOrWhiteSpace(_apiKey))
                 throw new AiServisException("Google Gemini API anahtarı tanımlı değil.");
 
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
 
             var payload = new
@@ -104,7 +103,6 @@ namespace FitPulse.Business.AI
             if (string.IsNullOrWhiteSpace(_apiKey))
                 throw new AiServisException("OpenAI API anahtarı tanımlı değil.");
 
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             const string url = "https://api.openai.com/v1/chat/completions";
 
             var payload = new

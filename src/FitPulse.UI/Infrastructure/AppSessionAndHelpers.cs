@@ -2,6 +2,8 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using DevExpress.Images;
+using DevExpress.Utils.Svg;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
@@ -243,6 +245,20 @@ namespace FitPulse.UI.Infrastructure
         {
             if (string.IsNullOrWhiteSpace(dosyaYolu) || !File.Exists(dosyaYolu)) return null;
             return File.ReadAllBytes(dosyaYolu);
+        }
+
+        public static SvgImage SvgIkon(string key)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(key)) return null;
+                return ImageResourceCache.Default.GetSvgImage(key)
+                    ?? ImageResourceCache.Default.GetSvgImage(key.Replace(" ", "%20"));
+            }
+            catch
+            {
+                return null;
+            }
         }
     }
 }
