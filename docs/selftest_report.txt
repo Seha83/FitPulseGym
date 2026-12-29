@@ -1,8 +1,8 @@
-﻿[13:51:51] PASS [DB/Seed]: Uyeler=26, Paketler=6, Antrenorler=5
-[13:51:51] PASS [Auth]: Ahmet Yılmaz (Sistem Yöneticisi) — Tel: 0532 100 20 30
-[13:51:51] PASS [OOP/Polymorphism]: VIP 10000 -> 9000,00 TL, Ogrenci 1000 -> 800,00 TL
-[13:51:51] PASS [CRUD & İş Kuralları]: Üye -> Üyelik -> Dondurma -> Turnike Engeli -> Aktifleştirme -> Giriş/Çıkış -> BKİ=25.0
-[13:51:52] PASS [ML.NET]: Örnek=246, Doğruluk=%92,31, AUC=%89,43, F1=%93,10, Tahmin=26 üye
-[13:51:52] PASS [AI Coach]: Sağlayıcı='FitPulse Yerel Akıllı Motor (Çevrimdışı)', Program Uzunluğu=884 karakter
-[13:51:53] PASS [XtraReports PDF]: 4 resmi PDF raporu başarıyla oluşturuldu ve %PDF başlığı doğrulandı.
-[13:51:58] PASS [DevExpress UI]: Tüm formlar ve 10 modül sıfır çalışma zamanı hatasıyla yüklendi ve ekran görüntüleri alındı.
+﻿[13:55:28] PASS [DB/Seed]: Uyeler=26, Paketler=6, Antrenorler=5
+[13:55:28] PASS [Auth]: Ahmet Yılmaz (Sistem Yöneticisi) — Tel: 0532 100 20 30
+[13:55:28] PASS [OOP/Polymorphism]: VIP 10000 -> 9000,00 TL, Ogrenci 1000 -> 800,00 TL
+[13:55:28] PASS [CRUD & İş Kuralları]: Üye -> Üyelik -> Dondurma -> Turnike Engeli -> Aktifleştirme -> Giriş/Çıkış -> BKİ=25.0
+[13:55:28] PASS [ML.NET]: Örnek=246, Doğruluk=%92,31, AUC=%89,43, F1=%93,10, Tahmin=26 üye
+[13:55:29] PASS [AI Coach]: Sağlayıcı='FitPulse Yerel Akıllı Motor (Çevrimdışı)', Program Uzunluğu=884 karakter
+[13:55:30] PASS [XtraReports PDF]: 4 resmi PDF raporu başarıyla oluşturuldu ve %PDF başlığı doğrulandı.
+[13:55:36] PASS [DevExpress UI]: Tüm formlar ve 10 modül sıfır çalışma zamanı hatasıyla yüklendi ve ekran görüntüleri alındı.

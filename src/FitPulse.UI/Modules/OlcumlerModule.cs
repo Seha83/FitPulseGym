@@ -145,10 +145,14 @@ namespace FitPulse.UI.Modules
         public override void VerileriYenile()
         {
             var uyeler = AppContextServices.Uyeler.TumUyeleriGetir()
+                .OrderBy(u => u.Id)
                 .Select(u => new { u.Id, Ad = $"{u.UyeKodu} - {u.AdSoyad}" }).ToList();
             _cmbUyeFiltre.Properties.DataSource = uyeler;
             if (_cmbUyeFiltre.EditValue == null && uyeler.Any())
-                _cmbUyeFiltre.EditValue = uyeler.First().Id;
+            {
+                var ilkOlcum = AppContextServices.Olcumler.TumOlcumleriGetir().FirstOrDefault();
+                _cmbUyeFiltre.EditValue = ilkOlcum?.UyeId ?? uyeler.First().Id;
+            }
             else
                 ListeVeGrafigiGuncelle();
         }

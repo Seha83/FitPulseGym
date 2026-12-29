@@ -247,6 +247,10 @@ namespace FitPulse.UI.Modules
             paketSeri.LegendTextPattern = "{A} ({V})";
             _chartPaket.Series.Add(paketSeri);
             _chartPaket.Legend.Visibility = DevExpress.Utils.DefaultBoolean.True;
+            _chartPaket.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Center;
+            _chartPaket.Legend.AlignmentVertical = LegendAlignmentVertical.BottomOutside;
+            _chartPaket.Legend.Direction = LegendDirection.LeftToRight;
+            _chartPaket.Legend.MaxHorizontalPercentage = 100;
 
             // 3. Son 7 Gün Yoğunluk (Bar)
             _chartYogunluk.Series.Clear();

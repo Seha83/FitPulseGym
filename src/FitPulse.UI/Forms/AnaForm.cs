@@ -79,16 +79,12 @@ namespace FitPulse.UI.Forms
             pageAna.Groups.Add(grpAkilli);
 
             var grpAraclar = new RibbonPageGroup("Görünüm ve Oturum");
-            var skinGallery = new SkinRibbonGalleryBarItem(_ribbon.Manager) { Caption = "Tema" };
-            SkinHelper.InitSkinGallery(skinGallery, true);
-            skinGallery.GalleryItemClick += (s, e) => TemaTercihiniKaydet();
+            var skinDropDown = new SkinDropDownButtonItem(_ribbon.Manager) { Caption = "Tema Seç" };
+            var paletteDropDown = new SkinPaletteDropDownButtonItem(_ribbon.Manager) { Caption = "Renk Paleti" };
+            UserLookAndFeel.Default.StyleChanged += (s, e) => TemaTercihiniKaydet();
 
-            var paletteGallery = new SkinPaletteRibbonGalleryBarItem(_ribbon.Manager) { Caption = "Renk Paleti" };
-            SkinHelper.InitSkinPaletteGallery(paletteGallery);
-            paletteGallery.GalleryItemClick += (s, e) => TemaTercihiniKaydet();
-
-            grpAraclar.ItemLinks.Add(skinGallery);
-            grpAraclar.ItemLinks.Add(paletteGallery);
+            grpAraclar.ItemLinks.Add(skinDropDown);
+            grpAraclar.ItemLinks.Add(paletteDropDown);
             grpAraclar.ItemLinks.Add(RibbonButon("Verileri Yenile", "svgimages/dashboards/resetlayoutoptions.svg", () => _aktifModul?.VerileriYenile()));
             grpAraclar.ItemLinks.Add(RibbonButon("Oturumu Kapat", "svgimages/business objects/bo_security_permission_action.svg", () => { OturumKapatildiMi = true; Close(); }));
             pageAna.Groups.Add(grpAraclar);

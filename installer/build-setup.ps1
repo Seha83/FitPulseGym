@@ -7,6 +7,7 @@ $outDir = Join-Path $PSScriptRoot "output"
 
 Write-Host "[1/3] FitPulseGym Release derleniyor..."
 dotnet build (Join-Path $root "FitPulseGym.sln") -c Release
+if ($LASTEXITCODE -ne 0) { throw "FitPulseGym Release derleme basarisiz!" }
 
 Write-Host "[2/3] Release dosyalari sikistiriliyor -> $zipPath"
 New-Item -ItemType Directory -Force -Path $payloadDir | Out-Null
