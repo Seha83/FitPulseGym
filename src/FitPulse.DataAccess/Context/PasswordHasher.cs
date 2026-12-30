@@ -4,14 +4,13 @@ using System.Text;
 
 namespace FitPulse.DataAccess.Context
 {
-    // Kullanıcı parolalarını rastgele tuz ve SHA-256 algoritmasıyla güvenli biçimde özetleyen ve doğrulayan sınıftır.
+    // Güvenlik: Kullanıcı şifrelerini açık metin yerine SHA-256 ve rastgele tuz (salt) ile sakladığımız sınıf.
     public static class PasswordHasher
     {
-        // Verilen parola için rastgele tuz değeri üretip şifrelenmiş özetini ve tuzunu birlikte döner.
+        // Yeni şifre için rastgele salt üretip geri döndürülemez özetini çıkardığımız metot.
         public static (string Hash, string Salt) HashOlustur(string parola)
         {
             var saltBytes = new byte[16];
-            // Kriptografik olarak güvenli rastgele baytlar üreterek tuz dizisini doldurur.
             using (var rng = RandomNumberGenerator.Create())
             {
                 rng.GetBytes(saltBytes);
@@ -21,10 +20,9 @@ namespace FitPulse.DataAccess.Context
             return (hash, salt);
         }
 
-        // Girilen parolanın veritabanındaki kayıtlı özet ve tuz bilgisiyle eşleşip eşleşmediğini kontrol eder.
+        // Giriş ekranında girilen şifreyi veritabanındaki hash ile karşılaştırıp doğruladığımız metot.
         public static bool Dogrula(string parola, string kayitliHash, string kayitliSalt)
         {
-            // Eksik veya boş giriş bilgisi varsa doğrulamayı doğrudan başarısız sayar.
             if (string.IsNullOrEmpty(parola) || string.IsNullOrEmpty(kayitliHash) || string.IsNullOrEmpty(kayitliSalt))
                 return false;
 
@@ -32,10 +30,9 @@ namespace FitPulse.DataAccess.Context
             return string.Equals(hesaplanan, kayitliHash, StringComparison.Ordinal);
         }
 
-        // Tuz, parola ve uygulama sabitini birleştirip SHA-256 özetini Base64 metin olarak hesaplar.
+        // Parola ve salt değerini birleştirip SHA-256 özetini hesapladığımız yardımcı metot.
         private static string Hesapla(string parola, string salt)
         {
-            // SHA-256 nesnesi oluşturarak birleştirilmiş metnin kriptografik özetini üretir.
             using (var sha = SHA256.Create())
             {
                 var bytes = Encoding.UTF8.GetBytes($"{salt}:{parola}:FitPulse2026");

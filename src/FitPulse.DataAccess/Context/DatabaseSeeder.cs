@@ -6,33 +6,28 @@ using FitPulse.Entities.Enums;
 
 namespace FitPulse.DataAccess.Context
 {
-    // Veritabanını ilk açılışta oluşturan ve örnek demo verileriyle dolduran başlangıç sınıfıdır.
+    // Uygulama ilk açıldığında veritabanını kurup sunum için örnek verileri yüklediğimiz sınıf.
     public static class DatabaseSeeder
     {
-        // Veritabanı tablolarını hazırlar ve boşsa tüm demo kayıtlarını veritabanına ekler.
+        // SQLite dosyasını oluşturup tüm tablolara gerçekçi demo kayıtlarını eklediğimiz ana metot.
         public static void BaslatVeTohumla(bool zorlaSifirla = false)
         {
-            // Veritabanı işlemlerini güvenli bir bağlantı kapsamı içinde başlatır.
             using (var db = new GymDbContext())
             {
-                // Zorla sıfırlama istenmişse mevcut veritabanı dosyasını siler.
                 if (zorlaSifirla)
                 {
                     db.Database.EnsureDeleted();
                 }
 
-                // Veritabanı ve tablolar mevcut değilse otomatik olarak oluşturur.
                 db.Database.EnsureCreated();
 
-                // Veritabanında zaten personel kaydı varsa demo verileri tekrar eklemeden çıkar.
                 if (db.Personeller.Any())
                     return;
 
-                // Tekrarlanabilir örnek veriler üretmek için sabit tohumlu rastgele sayı üreteci ve bugünün tarihini hazırlar.
                 var rnd = new Random(202612);
                 var bugun = DateTime.Today;
 
-                // Yönetici, resepsiyon ve antrenör hesapları için şifreleri hashleyip başlangıç personellerini ekler.
+                // Demo personel hesaplarını (admin, resepsiyon, antrenor), antrenörleri ve üyelik paketlerini eklediğimiz bölüm.
                 var adminAuth = PasswordHasher.HashOlustur("1234");
                 var resAuth = PasswordHasher.HashOlustur("1234");
                 var antAuth = PasswordHasher.HashOlustur("1234");
@@ -67,7 +62,6 @@ namespace FitPulse.DataAccess.Context
                 db.Personeller.AddRange(personeller);
                 db.SaveChanges();
 
-                // Farklı uzmanlık alanlarına sahip örnek salon antrenörlerini veritabanına kaydeder.
                 var antrenorler = new List<Antrenor>
                 {
                     new Antrenor
@@ -114,7 +108,6 @@ namespace FitPulse.DataAccess.Context
                 db.Antrenorler.AddRange(antrenorler);
                 db.SaveChanges();
 
-                // Standart, öğrenci, VIP ve kurumsal üyelik paketlerini veritabanına ekler.
                 var paketler = new List<UyelikPaketi>
                 {
                     new UyelikPaketi { PaketAdi = "Standart Aylık", Kategori = PaketKategorisi.Standart, SureGun = 30, TabanFiyat = 1800m, MaxDondurmaGunu = 7, PtSeansHakki = 0, Aciklama = "Sınırsız fitness ve kardiyo alanı kullanımı." },
@@ -127,7 +120,7 @@ namespace FitPulse.DataAccess.Context
                 db.UyelikPaketleri.AddRange(paketler);
                 db.SaveChanges();
 
-                // Farklı yaş, hedef ve sağlık profillerine sahip yirmi altı örnek üye taslağını tanımlar.
+                // Farklı yaş ve hedeflerdeki 26 demo üyeyi veritabanına eklediğimiz bölüm.
                 var uyeVerileri = new[]
                 {
                     ("Eren", "Aydın", Cinsiyet.Erkek, 1999, FitnessHedefi.KasKazanimi, "A Rh+", "Sağlıklı"),
@@ -158,7 +151,6 @@ namespace FitPulse.DataAccess.Context
                     ("Gizem", "Acar", Cinsiyet.Kadin, 1998, FitnessHedefi.KondisyonArtirma, "B Rh+", "Sağlıklı")
                 };
 
-                // Her taslak kayıttan benzersiz üye kodu, kimlik numarası ve iletişim bilgilerine sahip üye nesnesi üretir.
                 var uyeler = new List<Uye>();
                 for (int i = 0; i < uyeVerileri.Length; i++)
                 {
@@ -184,14 +176,13 @@ namespace FitPulse.DataAccess.Context
                 db.Uyeler.AddRange(uyeler);
                 db.SaveChanges();
 
-                // Üyelere ait üyelik, ödeme, turnike geçişi ve vücut ölçümü kayıtlarını toplamak için listeleri hazırlar.
+                // Üyelik sözleşmelerini (aktif, dondurulmuş, süresi dolmuş) ve 6 aylık ödeme geçmişini oluşturduğumuz bölüm.
                 var uyelikler = new List<Uyelik>();
                 var odemeler = new List<Odeme>();
                 var girisler = new List<GirisCikisKaydi>();
                 var olcumler = new List<VucutOlcumu>();
                 int makbuzSayac = 1;
 
-                // Her üye için paket indirimini hesaplayıp farklı senaryolara uygun üyelik kayıtları oluşturur.
                 for (int i = 0; i < uyeler.Count; i++)
                 {
                     var uye = uyeler[i];
@@ -206,14 +197,12 @@ namespace FitPulse.DataAccess.Context
                     UyelikDurumu durum = UyelikDurumu.Aktif;
                     int kullanilanDondurma = 0;
 
-                    // İlk beş üyeyi süresi birkaç gün içinde dolacak aktif üyeler olarak ayarlar.
                     if (i < 5)
                     {
                         int kalan = 2 + i;
                         bitis = bugun.AddDays(kalan);
                         baslangic = bitis.AddDays(-paket.SureGun);
                     }
-                    // Sonraki üç üyeyi dondurulmuş üyelik durumuna getirir.
                     else if (i < 8)
                     {
                         baslangic = bugun.AddDays(-45);
@@ -221,14 +210,12 @@ namespace FitPulse.DataAccess.Context
                         durum = UyelikDurumu.Dondurulmus;
                         kullanilanDondurma = 10;
                     }
-                    // Sonraki dört üyeyi makine öğrenmesi eğitimi için süresi dolmuş olarak tanımlar.
                     else if (i < 12)
                     {
                         bitis = bugun.AddDays(-rnd.Next(5, 35));
                         baslangic = bitis.AddDays(-paket.SureGun);
                         durum = UyelikDurumu.SuresiDolmus;
                     }
-                    // Kalan üyeleri normal şekilde devam eden uzun süreli aktif üyeler olarak oluşturur.
                     else
                     {
                         int gecen = rnd.Next(10, Math.Max(15, paket.SureGun - 20));
@@ -236,7 +223,6 @@ namespace FitPulse.DataAccess.Context
                         bitis = baslangic.AddDays(paket.SureGun);
                     }
 
-                    // Hesaplanan tarih, indirim ve durum bilgileriyle yeni üyelik nesnesini oluşturur.
                     var uyelik = new Uyelik
                     {
                         UyeId = uye.Id,
@@ -250,7 +236,6 @@ namespace FitPulse.DataAccess.Context
                         MaxDondurmaGunu = paket.MaxDondurmaGunu,
                         Notlar = "Sistem başlangıç kaydı"
                     };
-                    // Dondurulmuş üyelikler için örnek bir dondurma hareket kaydı ekler.
                     if (durum == UyelikDurumu.Dondurulmus)
                     {
                         uyelik.Dondurmalar.Add(new UyelikDondurma
@@ -267,12 +252,10 @@ namespace FitPulse.DataAccess.Context
                 db.Uyelikler.AddRange(uyelikler);
                 db.SaveChanges();
 
-                // Oluşturulan her üyelik için son altı aya yayılan örnek ödeme tahsilatlarını üretir.
                 for (int i = 0; i < uyelikler.Count; i++)
                 {
                     var uyelik = uyelikler[i];
                     var odemeTarihi = uyelik.BaslangicTarihi > bugun ? bugun : uyelik.BaslangicTarihi;
-                    // Beş aydan eski görünen ödeme tarihlerini grafik aralığında kalması için öne çeker.
                     if (odemeTarihi < bugun.AddMonths(-5))
                         odemeTarihi = bugun.AddDays(-rnd.Next(1, 150));
 
@@ -288,7 +271,6 @@ namespace FitPulse.DataAccess.Context
                         Aciklama = "Üyelik paketi tahsilatı"
                     });
 
-                    // Altı aylık gelir trendini zenginleştirmek için çift indeksli üyelere ek PT veya yenileme ödemesi ekler.
                     if (i % 2 == 0)
                     {
                         int ayGeri = (i / 2) % 6;
@@ -307,14 +289,13 @@ namespace FitPulse.DataAccess.Context
                 }
                 db.Odemeler.AddRange(odemeler);
 
-                // Makine öğrenmesi kayıp tahmini için yüksek ve düşük aktiviteli turnike giriş-çıkış kayıtları üretir.
+                // Turnike giriş-çıkış hareketlerini ve 3 dönemlik vücut ölçümlerini eklediğimiz bölüm (ML.NET verisi).
                 for (int i = 0; i < uyeler.Count; i++)
                 {
                     var uye = uyeler[i];
                     bool dusukAktivite = (i < 5) || (i >= 8 && i < 12) || (i == 16) || (i == 21);
                     int girisAdedi = dusukAktivite ? rnd.Next(1, 3) : rnd.Next(8, 16);
 
-                    // Üyenin aktivite düzeyine göre geçmiş günlere dağılmış turnike geçişleri oluşturur.
                     for (int g = 0; g < girisAdedi; g++)
                     {
                         int gunOnce = dusukAktivite ? rnd.Next(16, 42) : rnd.Next(1, 29);
@@ -328,7 +309,6 @@ namespace FitPulse.DataAccess.Context
                         });
                     }
 
-                    // Bugün giriş yapmış ve bir kısmı hâlen içeride olan aktif üyeler için güncel turnike kaydı ekler.
                     if (i >= 12 && i < 19)
                     {
                         var saatOnce = DateTime.Now.AddMinutes(-rnd.Next(20, 130));
@@ -344,7 +324,6 @@ namespace FitPulse.DataAccess.Context
                 }
                 db.GirisCikisKayitlari.AddRange(girisler);
 
-                // İlk on altı üye için gelişim grafiklerinde kullanılacak üçer adet vücut ölçümü üretir.
                 for (int i = 0; i < 16; i++)
                 {
                     var uye = uyeler[i];
@@ -353,7 +332,6 @@ namespace FitPulse.DataAccess.Context
                     double baslangicYag = uye.Cinsiyet == Cinsiyet.Kadin ? rnd.Next(21, 33) : rnd.Next(14, 27);
                     double kiloDegisim = uye.Hedef == FitnessHedefi.KasKazanimi ? 1.1 : -1.8;
 
-                    // Birer ay arayla üç farklı ölçüm oluşturup VKİ gibi türetilmiş değerleri hesaplar.
                     for (int m = 2; m >= 0; m--)
                     {
                         double kilo = Math.Round(baslangicKilo + ((2 - m) * kiloDegisim), 1);
@@ -378,7 +356,7 @@ namespace FitPulse.DataAccess.Context
                 }
                 db.VucutOlcumleri.AddRange(olcumler);
 
-                // Haftalık örnek grup derslerinin ad, salon, saat ve kontenjan şablonlarını tanımlar.
+                // Haftalık grup derslerini, ders kayıtlarını ve örnek yapay zeka antrenman planını eklediğimiz bölüm.
                 var dersSablonlari = new[]
                 {
                     ("Morning Reformer Pilates", "Pilates Stüdyo", 0, 9, 10, 10, 1),
@@ -391,7 +369,6 @@ namespace FitPulse.DataAccess.Context
                     ("Hafta Sonu Mobilite & Yoga", "Zen Stüdyo", 5, 11, 12, 16, 3)
                 };
 
-                // Her ders şablonunu bugünden ileri tarihlere yerleştirerek grup dersi kaydına dönüştürür.
                 var dersler = new List<GrupDersi>();
                 foreach (var s in dersSablonlari)
                 {
@@ -410,11 +387,9 @@ namespace FitPulse.DataAccess.Context
                 db.GrupDersleri.AddRange(dersler);
                 db.SaveChanges();
 
-                // Her grup dersine farklı üyelerden beşer adet örnek katılım kaydı ekler.
                 var dersKayitlari = new List<DersKaydi>();
                 for (int dIdx = 0; dIdx < dersler.Count; dIdx++)
                 {
-                    // İlgili dersin katılımcı listesine sırayla üye kayıtlarını bağlar.
                     for (int k = 0; k < 5; k++)
                     {
                         var uye = uyeler[(dIdx * 3 + k) % uyeler.Count];
@@ -428,7 +403,6 @@ namespace FitPulse.DataAccess.Context
                 }
                 db.DersKayitlari.AddRange(dersKayitlari);
 
-                // Yapay zeka koç modülünün örnek çıktısını göstermek için ilk üyeye hazır program kaydı ekler.
                 db.AiProgramKayitlari.Add(new AiProgramKaydi
                 {
                     UyeId = uyeler[0].Id,
@@ -444,7 +418,6 @@ namespace FitPulse.DataAccess.Context
                                      "Beslenme Özeti: Günlük ~2700 kcal, 155g protein, 3L su."
                 });
 
-                // Hazırlanan tüm kalan demo kayıtlarını tek seferde veritabanına kaydeder.
                 db.SaveChanges();
             }
         }

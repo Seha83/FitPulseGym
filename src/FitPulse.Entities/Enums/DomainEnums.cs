@@ -1,6 +1,6 @@
 namespace FitPulse.Entities.Enums
 {
-    // Sisteme giriş yapan personellerin sahip olabileceği yetki rollerini tanımlar.
+    // Uygulamaya giriş yapan personellerin yetki seviyelerini tanımladığımız seçenekler.
     public enum KullaniciRolu
     {
         Yonetici = 1,
@@ -8,7 +8,7 @@ namespace FitPulse.Entities.Enums
         Antrenor = 3
     }
 
-    // Kişilerin cinsiyet seçeneklerini temsil eden sabit değerlerdir.
+    // Kişi kayıtlarında ve BMR hesabında kullandığımız cinsiyet seçenekleri.
     public enum Cinsiyet
     {
         Belirtilmemis = 0,
@@ -16,7 +16,7 @@ namespace FitPulse.Entities.Enums
         Kadin = 2
     }
 
-    // Üyelik paketlerinin fiyatlandırma ve indirim kategorilerini tanımlar.
+    // OOP - Çok Biçimlilik: Farklı indirim ve hak kurallarını belirleyen üyelik paket kategorileri.
     public enum PaketKategorisi
     {
         Standart = 1,
@@ -25,7 +25,7 @@ namespace FitPulse.Entities.Enums
         Kurumsal = 4
     }
 
-    // Bir üyelik kaydının bulunabileceği aktiflik ve geçerlilik durumlarını tanımlar.
+    // Bir üyeliğin aktif, dondurulmuş, süresi dolmuş veya iptal durumlarını gösteren seçenekler.
     public enum UyelikDurumu
     {
         Aktif = 1,
@@ -34,7 +34,7 @@ namespace FitPulse.Entities.Enums
         IptalEdildi = 4
     }
 
-    // Üyelerden tahsilat yapılırken kullanılabilecek ödeme türlerini tanımlar.
+    // Tahsilat ekranında seçilebilen ödeme yöntemleri.
     public enum OdemeYontemi
     {
         Nakit = 1,
@@ -43,7 +43,7 @@ namespace FitPulse.Entities.Enums
         TaksitliKart = 4
     }
 
-    // Üyelerin spor salonuna kayıt olurken seçebileceği egzersiz hedeflerini tanımlar.
+    // Üyelerin spor hedeflerini ve yapay zeka önerilerini şekillendiren hedef seçenekleri.
     public enum FitnessHedefi
     {
         KiloVerme = 1,
@@ -53,7 +53,7 @@ namespace FitPulse.Entities.Enums
         Rehabilitasyon = 5
     }
 
-    // Üyelerin salonu bırakma ihtimaline göre belirlenen risk derecelerini tanımlar.
+    // Yapay Zeka (ML.NET): Üyelerin salonu bırakma riskini sınıflandırdığımız risk seviyeleri.
     public enum ChurnRiskSeviyesi
     {
         Dusuk = 1,
@@ -62,7 +62,7 @@ namespace FitPulse.Entities.Enums
         Kritik = 4
     }
 
-    // Yapay zeka özellikleri için seçilebilecek servis sağlayıcı türlerini tanımlar.
+    // Yapay zeka asistanında seçilebilen yerel motor veya bulut API sağlayıcıları.
     public enum AiSaglayiciTipi
     {
         YerelAkilliMotor = 0,
@@ -70,7 +70,7 @@ namespace FitPulse.Entities.Enums
         OpenAi = 2
     }
 
-    // Yapay zekanın üretebileceği program ve rapor türlerini tanımlar.
+    // Yapay zekadan üretilebilen antrenman, beslenme ve yönetici analizi program türleri.
     public enum AiProgramTipi
     {
         AntrenmanProgrami = 1,

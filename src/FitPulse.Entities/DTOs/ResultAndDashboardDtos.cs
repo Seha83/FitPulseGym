@@ -4,22 +4,21 @@ using FitPulse.Entities.Enums;
 
 namespace FitPulse.Entities.DTOs
 {
-    // İş katmanı metotlarının başarı durumunu, mesajını ve verisini standart biçimde döndüren genel sınıftır.
+    // İş katmanındaki işlemlerin başarılı/hatalı durumunu, mesajını ve verisini tek kalıpta döndürdüğümüz sonuç sınıfı.
     public class IslemSonucu<T>
     {
-        // İşlemin başarılı olup olmadığını, bilgilendirme mesajını, dönen veriyi ve hata listesini tutar.
         public bool BasariliMi { get; set; }
         public string Mesaj { get; set; } = string.Empty;
         public T Veri { get; set; }
         public List<string> Hatalar { get; set; } = new List<string>();
 
-        // Başarılı tamamlanan bir işlem için veri ve mesaj içeren sonuç nesnesi oluşturur.
+        // İşlem sorunsuz bittiğinde veriyle birlikte başarılı sonuç ürettiğimiz metot.
         public static IslemSonucu<T> Basarili(T veri, string mesaj = "İşlem başarıyla tamamlandı.")
         {
             return new IslemSonucu<T> { BasariliMi = true, Veri = veri, Mesaj = mesaj };
         }
 
-        // Başarısız olan bir işlem için hata mesajı ve hata listesi içeren sonuç nesnesi oluşturur.
+        // İşlemde hata oluştuğunda hata mesajlarını tek pakette döndürdüğümüz metot.
         public static IslemSonucu<T> Hatali(string mesaj, List<string> hatalar = null)
         {
             return new IslemSonucu<T>
@@ -31,10 +30,9 @@ namespace FitPulse.Entities.DTOs
         }
     }
 
-    // Ana gösterge panelinde gösterilecek özet sayıları ve grafik listelerini taşıyan veri aktarım sınıfıdır.
+    // Ana dashboard ekranındaki tüm kartları, grafikleri ve listeleri tek seferde taşıyan özet veri sınıfı.
     public class DashboardOzetDto
     {
-        // Üye sayıları, günlük girişler, gelir toplamları, riskli üye sayısı ve salon doluluk oranını tutar.
         public int ToplamUyeSayisi { get; set; }
         public int AktifUyelikSayisi { get; set; }
         public int DondurulmusUyelikSayisi { get; set; }
@@ -46,41 +44,36 @@ namespace FitPulse.Entities.DTOs
         public int YuksekChurnRiskliUyeSayisi { get; set; }
         public double SalonDolulukOrani { get; set; }
 
-        // Aylık gelir, paket dağılımı, haftalık giriş yoğunluğu ve bitişi yaklaşan üyelik listelerini tutar.
         public List<AylikGelirDto> AylikGelirler { get; set; } = new List<AylikGelirDto>();
         public List<PaketDagilimDto> PaketDagilimi { get; set; } = new List<PaketDagilimDto>();
         public List<GunlukYogunlukDto> Son7GunGirisler { get; set; } = new List<GunlukYogunlukDto>();
         public List<YaklasanUyelikDto> YaklasanUyelikler { get; set; } = new List<YaklasanUyelikDto>();
     }
 
-    // Grafiklerde kullanılmak üzere bir aya ait toplam gelir bilgisini taşıyan sınıftır.
+    // Dashboard'daki aylık gelir grafiği için ay ve tutar bilgisini taşıyan veri sınıfı.
     public class AylikGelirDto
     {
-        // Ayın etiket metnini ve o ayda elde edilen toplam tutarı tutar.
         public string AyEtiketi { get; set; }
         public decimal Tutar { get; set; }
     }
 
-    // Üyelik paketlerine göre üye dağılımını grafiklere aktaran sınıftır.
+    // Hangi pakette kaç üye olduğunu pasta grafiğinde göstermek için kullandığımız veri sınıfı.
     public class PaketDagilimDto
     {
-        // Paket adını ve bu pakete sahip üye sayısını tutar.
         public string PaketAdi { get; set; }
         public int UyeSayisi { get; set; }
     }
 
-    // Son günlerdeki salon giriş sayılarını günlük bazda taşıyan sınıftır.
+    // Son 7 günün turnike giriş yoğunluğu grafiği için günlük giriş sayısını taşıyan veri sınıfı.
     public class GunlukYogunlukDto
     {
-        // Günün etiket bilgisini ve o günkü toplam giriş sayısını tutar.
         public string GunEtiketi { get; set; }
         public int GirisSayisi { get; set; }
     }
 
-    // Süresi yakında dolacak üyeliklerin özet tablo bilgilerini taşıyan sınıftır.
+    // Bitiş tarihi yaklaşan üyelikleri uyarı listesinde göstermek için kullandığımız veri sınıfı.
     public class YaklasanUyelikDto
     {
-        // Bitişi yaklaşan üyeliğin üye bilgilerini, paket adını, bitiş tarihini ve kalan gününü tutar.
         public int UyelikId { get; set; }
         public int UyeId { get; set; }
         public string UyeKodu { get; set; }
@@ -91,10 +84,9 @@ namespace FitPulse.Entities.DTOs
         public int KalanGun { get; set; }
     }
 
-    // Yapay zeka destekli üye kayıp riski tahmin sonuçlarını taşıyan sınıftır.
+    // Yapay Zeka (ML.NET): Üyenin salonu bırakma riskini ve önerilen aksiyonu ekrana taşıyan tahmin sınıfı.
     public class UyeChurnTahminDto
     {
-        // Üyenin devam istatistiklerini, hesaplanan ayrılma riski yüzdesini, seviyesini ve önerilen aksiyonu tutar.
         public int UyeId { get; set; }
         public string UyeKodu { get; set; }
         public string AdSoyad { get; set; }
@@ -108,10 +100,9 @@ namespace FitPulse.Entities.DTOs
         public string OnerilenAksiyon { get; set; }
     }
 
-    // Makine öğrenmesi kayıp tahmin modelinin başarı metriklerini taşıyan sınıftır.
+    // Yapay Zeka (ML.NET): Eğitilen tahmin modelinin doğruluk ve performans metriklerini tutan sınıf.
     public class ChurnModelMetrikDto
     {
-        // Modelin doğruluk, AUC, F1 skoru, eğitim verisi sayısı, son eğitim tarihi ve algoritma adını tutar.
         public double Dogruluk { get; set; }
         public double Auc { get; set; }
         public double F1Skoru { get; set; }
@@ -120,10 +111,9 @@ namespace FitPulse.Entities.DTOs
         public string AlgoritmaAdi { get; set; }
     }
 
-    // Yapay zeka sağlayıcı tercihlerini, API anahtarlarını ve arayüz tema ayarlarını taşıyan sınıftır.
+    // Yapay zeka sağlayıcısı, API anahtarları ve uygulama tema ayarlarını sakladığımız ayar sınıfı.
     public class AiAyarlariDto
     {
-        // Aktif yapay zeka sağlayıcısını, API anahtarlarını, model adlarını ve seçili tema ayarlarını saklar.
         public AiSaglayiciTipi AktifSaglayici { get; set; } = AiSaglayiciTipi.YerelAkilliMotor;
         public string GeminiApiKey { get; set; } = string.Empty;
         public string GeminiModel { get; set; } = "gemini-2.0-flash";
@@ -133,10 +123,9 @@ namespace FitPulse.Entities.DTOs
         public string PaletAdi { get; set; } = "Default";
     }
 
-    // Yapay zeka servisinden dönen yanıtı ve kullanılan motor bilgisini taşıyan sınıftır.
+    // Yapay zeka asistanından dönen cevabı ve hangi motorun kullanıldığını ekrana taşıyan yanıt sınıfı.
     public class AiYanitDto
     {
-        // İsteğin başarı durumunu, sağlayıcı adını, yedek motor bilgisini, üretilen içeriği ve bilgi notunu tutar.
         public bool BasariliMi { get; set; }
         public string SaglayiciAdi { get; set; }
         public bool YedekMotorKullanildiMi { get; set; }

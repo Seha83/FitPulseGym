@@ -3,10 +3,9 @@ using System.IO;
 
 namespace FitPulse.DataAccess.Context
 {
-    // Uygulamanın veritabanı, yedek, model, log ve rapor klasör yollarını tek merkezden yöneten yardımcı sınıftır.
+    // Veritabanı, yedek, rapor, log ve yapay zeka dosya yollarını %LocalAppData%\FitPulseGym altında yönettiğimiz sınıf.
     public static class AppPaths
     {
-        // Kullanıcının yerel uygulama verileri altında FitPulseGym ana veri klasörünü oluşturup yolunu döner.
         public static string BaseDataDirectory
         {
             get
@@ -19,10 +18,8 @@ namespace FitPulse.DataAccess.Context
             }
         }
 
-        // SQLite veritabanı dosyasının tam dosya yolunu verir.
         public static string DatabaseFilePath => Path.Combine(BaseDataDirectory, "fitpulse.db");
 
-        // Veritabanı yedeklerinin saklanacağı klasörü oluşturup yolunu döner.
         public static string BackupDirectory
         {
             get
@@ -33,7 +30,6 @@ namespace FitPulse.DataAccess.Context
             }
         }
 
-        // Eğitilen makine öğrenmesi modellerinin kaydedileceği klasörü oluşturup yolunu döner.
         public static string ModelsDirectory
         {
             get
@@ -44,7 +40,6 @@ namespace FitPulse.DataAccess.Context
             }
         }
 
-        // Uygulama çalışma ve hata günlüklerinin tutulacağı klasörü oluşturup yolunu döner.
         public static string LogsDirectory
         {
             get
@@ -55,7 +50,6 @@ namespace FitPulse.DataAccess.Context
             }
         }
 
-        // Dışa aktarılan PDF ve rapor dosyalarının kaydedileceği klasörü oluşturup yolunu döner.
         public static string ReportsDirectory
         {
             get
@@ -66,10 +60,8 @@ namespace FitPulse.DataAccess.Context
             }
         }
 
-        // Yapay zeka ayarlarının saklandığı JSON dosyasının tam yolunu verir.
         public static string AiSettingsFilePath => Path.Combine(BaseDataDirectory, "ai-settings.json");
 
-        // Entity Framework Core tarafından kullanılacak SQLite bağlantı dizesini oluşturur.
         public static string ConnectionString => $"Data Source={DatabaseFilePath}";
     }
 }

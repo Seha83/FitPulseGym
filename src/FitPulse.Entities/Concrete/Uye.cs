@@ -4,10 +4,9 @@ using FitPulse.Entities.Enums;
 
 namespace FitPulse.Entities.Concrete
 {
-    // Kişi sınıfından türeyen ve spor salonu üyelerini temsil eden somut sınıftır.
+    // OOP - Kalıtım: Kisi sınıfından türeyen, spor salonu üyelerinin profil ve ilişki bilgilerini tuttuğumuz sınıf.
     public class Uye : Kisi
     {
-        // Üyenin kodu, kan grubu, fitness hedefi, sağlık notu, acil durum bilgisi, adresi ve fotoğrafını tutar.
         public string UyeKodu { get; set; } = string.Empty;
         public string KanGrubu { get; set; } = "Belirtilmedi";
         public FitnessHedefi Hedef { get; set; } = FitnessHedefi.FormKoruma;
@@ -17,7 +16,6 @@ namespace FitPulse.Entities.Concrete
         public string Adres { get; set; } = string.Empty;
         public byte[] Fotograf { get; set; }
 
-        // Üyenin üyelik, ödeme, giriş-çıkış, ölçüm, ders ve yapay zeka kayıtlarıyla olan ilişkisel listeleridir.
         public virtual ICollection<Uyelik> Uyelikler { get; set; } = new List<Uyelik>();
         public virtual ICollection<Odeme> Odemeler { get; set; } = new List<Odeme>();
         public virtual ICollection<GirisCikisKaydi> GirisCikisKayitlari { get; set; } = new List<GirisCikisKaydi>();
@@ -25,25 +23,23 @@ namespace FitPulse.Entities.Concrete
         public virtual ICollection<DersKaydi> DersKayitlari { get; set; } = new List<DersKaydi>();
         public virtual ICollection<AiProgramKaydi> AiProgramKayitlari { get; set; } = new List<AiProgramKaydi>();
 
-        // Üyenin sistemdeki rol bilgisini çok biçimli olarak döndürür.
+        // OOP - Çok Biçimlilik: Üye sınıfının sistemdeki rol adını döndürdüğümüz yer.
         public override string RolBilgisiGetir() => "Spor Salonu Üyesi";
 
-        // Üye kodu, ad soyad, fitness hedefi ve telefon bilgisini içeren özel özet metnini döndürür.
+        // OOP - Çok Biçimlilik: Üye kodu, hedefi ve telefonuyla özet üye bilgisi ürettiğimiz metot.
         public override string OzetBilgiGetir()
         {
             return $"[{UyeKodu}] {AdSoyad} — Hedef: {Hedef} | Tel: {Telefon}";
         }
 
-        // Üyenin temel kişi bilgilerine ek olarak telefon ve TC kimlik zorunluluğunu doğrular.
+        // Üye kaydında zorunlu olan telefon ve TC kimlik alanlarını kontrol ettiğimiz metot.
         public override List<string> Dogrula()
         {
             var hatalar = base.Dogrula();
 
-            // Üyenin telefon numarasının girilmiş olup olmadığını kontrol eder.
             if (string.IsNullOrWhiteSpace(Telefon))
                 hatalar.Add("Üye telefon numarası zorunludur.");
 
-            // Üyenin TC kimlik numarasının girilmiş olup olmadığını kontrol eder.
             if (string.IsNullOrWhiteSpace(TcKimlikNo))
                 hatalar.Add("Üye TC Kimlik No alanı zorunludur.");
 
