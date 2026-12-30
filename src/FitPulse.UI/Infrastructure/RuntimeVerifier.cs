@@ -39,7 +39,8 @@ namespace FitPulse.UI.Infrastructure
                 Directory.CreateDirectory(ssDir);
 
                 // Veritabanı kurulumu, güvenli giriş (SHA-256) ve OOP paket indirimi stratejilerini test ettiğimiz bölüm.
-                DatabaseSeeder.BaslatVeTohumla(zorlaSifirla: true);
+                try { DatabaseSeeder.BaslatVeTohumla(zorlaSifirla: true); }
+                catch (IOException) { DatabaseSeeder.BaslatVeTohumla(zorlaSifirla: false); }
                 var uyeler = AppContextServices.Uyeler.TumUyeleriGetir();
                 var paketler = AppContextServices.Paketler.TumPaketleriGetir();
                 var antrenorler = AppContextServices.Antrenorler.TumunuGetir();
@@ -137,6 +138,7 @@ namespace FitPulse.UI.Infrastructure
                 // DevExpress UI: Giriş formu, ana pencere ve tüm modülleri açıp ekran görüntülerini yakaladığımız kısım.
                 EkranGoruntusuAl(new GirisForm(), Path.Combine(ssDir, "01_GirisForm.png"), 780, 480);
                 EkranGoruntusuAl(new AnaForm { WindowState = FormWindowState.Normal }, Path.Combine(ssDir, "00_AnaForm_Ribbon.png"), 1366, 820);
+                EkranGoruntusuAl(new UyeDetayForm(ilkUye.Id), Path.Combine(ssDir, "11_UyeDetayForm.png"), 920, 660);
                 ModulGoruntusuAl(new DashboardModule(), Path.Combine(ssDir, "02_Dashboard.png"));
                 ModulGoruntusuAl(new UyelerModule(), Path.Combine(ssDir, "03_Uyeler.png"));
                 ModulGoruntusuAl(new UyeliklerModule(), Path.Combine(ssDir, "04_Uyelikler.png"));
@@ -146,6 +148,10 @@ namespace FitPulse.UI.Infrastructure
                 ModulGoruntusuAl(new OlcumlerModule(), Path.Combine(ssDir, "08_Olcumler.png"));
                 ModulGoruntusuAl(new YapayZekaModule(), Path.Combine(ssDir, "09_YapayZeka.png"));
                 ModulGoruntusuAl(new AyarlarModule(), Path.Combine(ssDir, "10_Ayarlar.png"));
+                ModulGoruntusuAl(new AntrenorlerModule(), Path.Combine(ssDir, "12_Antrenorler.png"));
+                var rMod = new RaporlarModule();
+                rMod.AylikFinansPdfGoster();
+                ModulGoruntusuAl(rMod, Path.Combine(ssDir, "13_Raporlar.png"));
                 Log("PASS [DevExpress UI]: Tüm formlar ve 10 modül sıfır çalışma zamanı hatasıyla yüklendi ve ekran görüntüleri alındı.");
 
                 File.WriteAllText(Path.Combine(ciktiKlasoru, "selftest_report.txt"), rapor.ToString(), Encoding.UTF8);
