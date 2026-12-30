@@ -3,17 +3,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FitPulse.DataAccess.Context
 {
-    /// <summary>
-    /// FitPulse Gym Manager EF Core SQLite veritabanı bağlamı (11 ilişkili tablo).
-    /// </summary>
+    // Uygulamadaki tüm tabloları ve aralarındaki ilişkileri SQLite veritabanına bağlayan EF Core bağlam sınıfıdır.
     public class GymDbContext : DbContext
     {
+        // Veritabanı bağlantı adresini sınıf içinde saklar.
         private readonly string _connectionString;
 
+        // Parametresiz çağrıldığında varsayılan uygulama veritabanı yolunu kullanarak bağlamı başlatır.
         public GymDbContext() : this(AppPaths.ConnectionString)
         {
         }
 
+        // Dışarıdan verilen bağlantı dizesi boşsa varsayılan yolu, değilse verilen yolu ayarlar.
         public GymDbContext(string connectionString)
         {
             _connectionString = string.IsNullOrWhiteSpace(connectionString)
@@ -21,6 +22,7 @@ namespace FitPulse.DataAccess.Context
                 : connectionString;
         }
 
+        // Veritabanındaki on iki tabloyu temsil eden Entity Framework veri kümelerini tanımlar.
         public DbSet<Personel> Personeller { get; set; }
         public DbSet<Uye> Uyeler { get; set; }
         public DbSet<Antrenor> Antrenorler { get; set; }
@@ -34,18 +36,22 @@ namespace FitPulse.DataAccess.Context
         public DbSet<DersKaydi> DersKayitlari { get; set; }
         public DbSet<AiProgramKaydi> AiProgramKayitlari { get; set; }
 
+        // Bağlam henüz yapılandırılmamışsa SQLite veritabanı sağlayıcısını etkinleştirir.
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+            // Önceden başka bir sağlayıcı ayarlanmadıysa SQLite bağlantı dizesini tanımlar.
             if (!optionsBuilder.IsConfigured)
             {
                 optionsBuilder.UseSqlite(_connectionString);
             }
         }
 
+        // Tüm tabloların adlarını, zorunlu alanlarını, benzersiz kısıtlarını ve yabancı anahtar ilişkilerini yapılandırır.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+            // Personel tablosunun alan uzunluklarını ve benzersiz kullanıcı adı kuralını belirler.
             modelBuilder.Entity<Personel>(e =>
             {
                 e.ToTable("Personeller");
@@ -58,6 +64,7 @@ namespace FitPulse.DataAccess.Context
                 e.Property(x => x.SifreSalt).IsRequired().HasMaxLength(128);
             });
 
+            // Üye tablosunda üye kodu ve T.C. kimlik numarasının benzersiz olmasını sağlar.
             modelBuilder.Entity<Uye>(e =>
             {
                 e.ToTable("Uyeler");
@@ -71,6 +78,7 @@ namespace FitPulse.DataAccess.Context
                 e.Property(x => x.Telefon).IsRequired().HasMaxLength(25);
             });
 
+            // Antrenör tablosunun zorunlu ad, soyad ve uzmanlık alanı sınırlarını tanımlar.
             modelBuilder.Entity<Antrenor>(e =>
             {
                 e.ToTable("Antrenorler");
@@ -80,6 +88,7 @@ namespace FitPulse.DataAccess.Context
                 e.Property(x => x.UzmanlikAlani).IsRequired().HasMaxLength(120);
             });
 
+            // Üyelik paketi tablosunda paket adının zorunlu ve benzersiz olmasını yapılandırır.
             modelBuilder.Entity<UyelikPaketi>(e =>
             {
                 e.ToTable("UyelikPaketleri");
@@ -88,6 +97,7 @@ namespace FitPulse.DataAccess.Context
                 e.HasIndex(x => x.PaketAdi).IsUnique();
             });
 
+            // Üyelik tablosunun üye ve paket tablolarıyla bire-çok ilişkilerini ve silme davranışlarını ayarlar.
             modelBuilder.Entity<Uyelik>(e =>
             {
                 e.ToTable("Uyelikler");
@@ -103,6 +113,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+            // Üyelik dondurma kayıtlarının bağlı oldukları üyelik silindiğinde birlikte silinmesini tanımlar.
             modelBuilder.Entity<UyelikDondurma>(e =>
             {
                 e.ToTable("UyelikDondurmalari");
@@ -113,6 +124,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+            // Ödeme tablosunun makbuz numarası tekilliğini ve üye, üyelik ile personel ilişkilerini kurar.
             modelBuilder.Entity<Odeme>(e =>
             {
                 e.ToTable("Odemeler");
@@ -136,6 +148,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+            // Turnike giriş-çıkış tablosunda giriş zamanına indeks ekleyip üye ilişkisini tanımlar.
             modelBuilder.Entity<GirisCikisKaydi>(e =>
             {
                 e.ToTable("GirisCikisKayitlari");
@@ -147,6 +160,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+            // Vücut ölçümü tablosunun üye ve ölçümü yapan antrenör ile bağlantılarını belirler.
             modelBuilder.Entity<VucutOlcumu>(e =>
             {
                 e.ToTable("VucutOlcumleri");
@@ -162,6 +176,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+            // Grup dersi tablosunda ders adını zorunlu kılar ve eğitmen antrenör ilişkisini tanımlar.
             modelBuilder.Entity<GrupDersi>(e =>
             {
                 e.ToTable("GrupDersleri");
@@ -173,6 +188,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+            // Bir üyenin aynı grup dersine birden fazla kez kaydolmasını engelleyen bileşik tekillik kuralını ekler.
             modelBuilder.Entity<DersKaydi>(e =>
             {
                 e.ToTable("DersKayitlari");
@@ -190,6 +206,7 @@ namespace FitPulse.DataAccess.Context
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+            // Yapay zeka program kayıtlarını üye tablosuna isteğe bağlı olarak bağlar.
             modelBuilder.Entity<AiProgramKaydi>(e =>
             {
                 e.ToTable("AiProgramKayitlari");

@@ -11,14 +11,17 @@ using Microsoft.Win32;
 
 namespace FitPulse.Setup
 {
+    // Kurulum uygulamasının başlangıç noktasını ve ekran görüntüsü alma yardımcı metodunu barındıran sınıftır.
     internal static class Program
     {
+        // Masaüstü kurulum sihirbazını başlatır veya komut satırı parametresiyle önizleme görselleri üretir.
         [STAThread]
         private static void Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            // Yakalama parametresi verilmişse kurulum adımlarının ekran görüntülerini kaydedip uygulamayı sonlandırır.
             if (args != null && args.Length >= 2 && args[0] == "--capture")
             {
                 CaptureSetupScreens(args[1]);
@@ -28,19 +31,23 @@ namespace FitPulse.Setup
             Application.Run(new SetupWizardForm());
         }
 
+        // Kurulum sihirbazının ilk üç adımını görünmez konumda açıp PNG görseli olarak hedef klasöre kaydeder.
         private static void CaptureSetupScreens(string dir)
         {
             Directory.CreateDirectory(dir);
+            // Sihirbaz formunu ekran dışında açarak her adımın görüntüsünü çizdirir.
             using (var f = new SetupWizardForm())
             {
                 f.StartPosition = FormStartPosition.Manual;
                 f.Location = new Point(-3000, -3000);
                 f.ShowInTaskbar = false;
                 f.Show();
+                // Kurulumun ilk üç adımını sırayla ekrana yükleyip resmini alır.
                 for (int step = 0; step < 3; step++)
                 {
                     f.ShowStepForPreview(step);
                     Application.DoEvents();
+                    // Formun anlık görüntüsünü bitmap üzerine çizip PNG dosyası olarak kaydeder.
                     using (var bmp = new Bitmap(f.Width, f.Height))
                     {
                         f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
@@ -52,8 +59,10 @@ namespace FitPulse.Setup
         }
     }
 
+    // FitPulse uygulamasını kullanıcının bilgisayarına adım adım kuran WinForms kurulum sihirbazı formudur.
     public class SetupWizardForm : Form
     {
+        // Kurulum adımını, arayüz kontrollerini ve kurulan program dosyasının yolunu tutan alanları tanımlar.
         private int _step;
         private Panel _contentPanel;
         private Button _btnBack, _btnNext, _btnCancel;
@@ -63,6 +72,7 @@ namespace FitPulse.Setup
         private Label _lblStatus;
         private string _installedExe;
 
+        // Kurulum penceresinin boyut, başlık ve görünüm ayarlarını yapıp ilk adımı ekrana yükler.
         public SetupWizardForm()
         {
             Text = "FitPulse Gym Manager v2.0 — Kurulum Sihirbazı";
@@ -77,10 +87,13 @@ namespace FitPulse.Setup
             RenderStep(0);
         }
 
+        // Belirtilen kurulum adımını dışarıdan önizleme amacıyla ekranda gösterir.
         public void ShowStepForPreview(int step) => RenderStep(step);
 
+        // Kurulum sihirbazının sabit üst başlık, alt buton çubuğu ve orta içerik alanını oluşturur.
         private void BuildShell()
         {
+            // Üst kısımda uygulama adı ve sürüm bilgilerini gösteren koyu renkli başlık panelini oluşturur.
             var header = new Panel
             {
                 Dock = DockStyle.Top,
@@ -107,6 +120,7 @@ namespace FitPulse.Setup
                 Location = new Point(22, 44)
             });
 
+            // Alt kısımda Geri, İleri ve İptal butonlarını taşıyan gezinme çubuğunu oluşturur.
             var footer = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -115,9 +129,11 @@ namespace FitPulse.Setup
                 Padding = new Padding(14)
             };
 
+            // Kurulumdan çıkmak için İptal butonunu oluşturur ve kapatma olayını bağlar.
             _btnCancel = new Button { Text = "İptal", Width = 95, Height = 32, Location = new Point(528, 12) };
             _btnCancel.Click += (s, e) => Close();
 
+            // Bir sonraki adıma geçmek veya kurulumu başlatmak için İleri butonunu yapılandırır.
             _btnNext = new Button
             {
                 Text = "İleri >",
@@ -130,11 +146,13 @@ namespace FitPulse.Setup
             };
             _btnNext.Click += async (s, e) => await NextClickedAsync();
 
+            // Önceki kurulum adımına dönmek için Geri butonunu oluşturur ve tıklama olayını bağlar.
             _btnBack = new Button { Text = "< Geri", Width = 95, Height = 32, Location = new Point(304, 12), Enabled = false };
             _btnBack.Click += (s, e) => { if (_step > 0 && _step < 2) RenderStep(_step - 1); };
 
             footer.Controls.AddRange(new Control[] { _btnBack, _btnNext, _btnCancel });
 
+            // Her adımda içeriği değişecek olan orta paneli oluşturup tüm panelleri forma ekler.
             _contentPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(26, 20, 26, 16) };
 
             Controls.Add(_contentPanel);
@@ -142,11 +160,13 @@ namespace FitPulse.Setup
             Controls.Add(footer);
         }
 
+        // Seçilen adım numarasına göre orta panelin içeriğini ve alt butonların durumunu günceller.
         private void RenderStep(int step)
         {
             _step = step;
             _contentPanel.Controls.Clear();
 
+            // İlk adımda hoş geldiniz mesajını ve uygulamanın temel özellik listesini gösterir.
             if (step == 0)
             {
                 _btnBack.Enabled = false;
@@ -177,6 +197,7 @@ namespace FitPulse.Setup
                     Location = new Point(26, 62)
                 });
             }
+            // İkinci adımda kurulum klasörü seçimi ile masaüstü ve başlat menüsü kısayol seçeneklerini sunar.
             else if (step == 1)
             {
                 _btnBack.Enabled = true;
@@ -199,6 +220,7 @@ namespace FitPulse.Setup
                     Location = new Point(26, 60)
                 });
 
+                // Varsayılan kurulum yolunu kullanıcının yerel programlar klasörü olarak belirler.
                 var defaultDir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "Programs", "FitPulseGym");
@@ -210,21 +232,26 @@ namespace FitPulse.Setup
                     Width = 465
                 };
 
+                // Gözat butonuna tıklandığında kullanıcının hedef klasör seçebilmesi için klasör penceresini açar.
                 var btnBrowse = new Button { Text = "Gözat...", Location = new Point(500, 84), Width = 88, Height = 26 };
                 btnBrowse.Click += (s, e) =>
                 {
+                    // Klasör seçme iletişim kutusunu mevcut metin kutusu yoluyla açar.
                     using (var fbd = new FolderBrowserDialog { SelectedPath = _txtPath.Text })
                     {
+                        // Kullanıcı klasör seçimini onaylarsa yeni yolu metin kutusuna yazar.
                         if (fbd.ShowDialog() == DialogResult.OK)
                             _txtPath.Text = fbd.SelectedPath;
                     }
                 };
 
+                // Masaüstü ve Başlat Menüsü kısayol onay kutularını oluşturup içerik paneline ekler.
                 _chkDesktop = new CheckBox { Text = "Masaüstüne FitPulse kısayolu oluştur", Checked = true, AutoSize = true, Location = new Point(26, 134) };
                 _chkStartMenu = new CheckBox { Text = "Başlat Menüsüne kısayol ekle", Checked = true, AutoSize = true, Location = new Point(26, 166) };
 
                 _contentPanel.Controls.AddRange(new Control[] { _txtPath, btnBrowse, _chkDesktop, _chkStartMenu });
             }
+            // Üçüncü adımda kurulum ilerleme çubuğunu ve anlık durum etiketini ekrana yerleştirir.
             else if (step == 2)
             {
                 _btnBack.Enabled = false;
@@ -243,6 +270,7 @@ namespace FitPulse.Setup
 
                 _contentPanel.Controls.AddRange(new Control[] { _progress, _lblStatus });
             }
+            // Son adımda kurulumun bittiğini, hazır demo giriş bilgilerini ve hemen başlatma seçeneğini gösterir.
             else if (step == 3)
             {
                 _btnBack.Enabled = false;
@@ -278,12 +306,15 @@ namespace FitPulse.Setup
             }
         }
 
+        // İleri veya Bitir butonuna tıklandığında mevcut adıma göre geçiş, kurulum veya başlatma işlemini yürütür.
         private async Task NextClickedAsync()
         {
+            // Hoş geldiniz adımındaysa klasör seçimi ekranına geçer.
             if (_step == 0)
             {
                 RenderStep(1);
             }
+            // Klasör seçimi onaylandıysa kullanıcı tercihlerini okuyup asenkron kurulumu başlatır.
             else if (_step == 1)
             {
                 string targetDir = _txtPath.Text.Trim();
@@ -292,38 +323,49 @@ namespace FitPulse.Setup
                 RenderStep(2);
                 await RunInstallAsync(targetDir, createDesktop, createStart);
             }
+            // Kurulum tamamlandıysa isteniyorsa uygulamayı çalıştırıp sihirbazı kapatır.
             else if (_step == 3)
             {
+                // Uygulamayı başlat kutucuğu işaretliyse kurulan yürütülebilir dosyayı yeni süreç olarak açar.
                 if (_chkLaunch != null && _chkLaunch.Checked && File.Exists(_installedExe))
                     Process.Start(new ProcessStartInfo(_installedExe) { UseShellExecute = true });
                 Close();
             }
         }
 
+        // Gömülü kurulum arşivini hedef klasöre çıkartır, kısayolları oluşturur ve Windows kaldırma kaydını ekler.
         private async Task RunInstallAsync(string targetDir, bool createDesktop, bool createStart)
         {
+            // Dosya kopyalama ve kayıt defteri işlemlerini hata yakalama bloğu içinde güvenli biçimde yürütür.
             try
             {
+                // Arayüzün donmaması için dosya çıkartma ve kurulum işlemlerini arka plan iş parçacığında çalıştırır.
                 await Task.Run(() =>
                 {
                     Directory.CreateDirectory(targetDir);
                     var asm = Assembly.GetExecutingAssembly();
+                    // Kurulum dosyasının içine gömülü ZIP paketini bellek akışı olarak açar.
                     using (var stream = asm.GetManifestResourceStream("FitPulse.Setup.Payload.FitPulseApp.zip"))
                     {
+                        // Gömülü kurulum paketi bulunamazsa kurulumu durdurmak için hata fırlatır.
                         if (stream == null)
                             throw new InvalidOperationException("Gömülü kurulum paketi (FitPulseApp.zip) bulunamadı.");
 
+                        // ZIP arşivindeki tüm dosya ve klasörleri sırayla okumak için arşivi açar.
                         using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
                         {
                             int total = Math.Max(1, archive.Entries.Count);
                             int done = 0;
+                            // Arşivdeki her klasör veya dosyayı hedef dizine çıkartıp ilerleme çubuğunu günceller.
                             foreach (var entry in archive.Entries)
                             {
                                 var destPath = Path.Combine(targetDir, entry.FullName);
+                                // Girdi bir klasörse hedef konumda klasörü oluşturur.
                                 if (string.IsNullOrEmpty(entry.Name))
                                 {
                                     Directory.CreateDirectory(destPath);
                                 }
+                                // Girdi bir dosyaysa üst klasörünü hazırlayıp dosyayı üzerine yazarak çıkartır.
                                 else
                                 {
                                     Directory.CreateDirectory(Path.GetDirectoryName(destPath));
@@ -331,6 +373,7 @@ namespace FitPulse.Setup
                                 }
                                 done++;
                                 int pct = Math.Min(90, (int)((done * 90.0) / total));
+                                // Arka plan iş parçacığından arayüzdeki ilerleme çubuğunu ve durum metnini günceller.
                                 Invoke(new Action(() =>
                                 {
                                     _progress.Value = pct;
@@ -342,19 +385,21 @@ namespace FitPulse.Setup
 
                     _installedExe = Path.Combine(targetDir, "FitPulse.UI.exe");
 
-                    // Kaldırma betiği oluştur
+                    // Kullanıcının uygulamayı kolayca kaldırabilmesi için hedef klasöre kaldırma betiği yazar.
                     var uninstallBat = Path.Combine(targetDir, "Uninstall.bat");
                     File.WriteAllText(uninstallBat,
                         $"@echo off\r\nreg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FitPulseGymManager\" /f >nul 2>&1\r\n" +
                         $"del /f /q \"%USERPROFILE%\\Desktop\\FitPulse Gym Manager.lnk\" >nul 2>&1\r\n" +
                         $"rmdir /s /q \"{targetDir}\"\r\n");
 
+                    // Masaüstü kısayolu seçildiyse kullanıcının masaüstüne uygulama kısayolu oluşturur.
                     if (createDesktop)
                     {
                         var desktopLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "FitPulse Gym Manager.lnk");
                         CreateShortcut(desktopLnk, _installedExe, targetDir, "FitPulse Gym Manager");
                     }
 
+                    // Başlat Menüsü seçeneği işaretliyse Programlar menüsüne kısayol klasörü ve kısayol ekler.
                     if (createStart)
                     {
                         var startDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "FitPulse Gym Manager");
@@ -362,7 +407,7 @@ namespace FitPulse.Setup
                         CreateShortcut(Path.Combine(startDir, "FitPulse Gym Manager.lnk"), _installedExe, targetDir, "FitPulse Gym Manager");
                     }
 
-                    // Windows Program Ekle/Kaldır kaydı (HKCU - yönetici yetkisi gerektirmez)
+                    // Yönetici yetkisi gerektirmeden Windows Program Ekle veya Kaldır listesine kayıt ekler.
                     using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\FitPulseGymManager"))
                     {
                         key?.SetValue("DisplayName", "FitPulse Gym Manager");
@@ -372,6 +417,7 @@ namespace FitPulse.Setup
                         key?.SetValue("UninstallString", $"\"{uninstallBat}\"");
                     }
 
+                    // Kurulum tamamlandığında ilerleme çubuğunu yüzde yüze getirip durum yazısını günceller.
                     Invoke(new Action(() =>
                     {
                         _progress.Value = 100;
@@ -381,6 +427,7 @@ namespace FitPulse.Setup
 
                 RenderStep(3);
             }
+            // Kurulum sırasında hata oluşursa kullanıcıya uyarı gösterip butonları yeniden etkinleştirir.
             catch (Exception ex)
             {
                 MessageBox.Show("Kurulum sırasında hata oluştu:\n" + ex.Message, "Kurulum Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -389,9 +436,11 @@ namespace FitPulse.Setup
             }
         }
 
+        // Windows WScript.Shell bileşenini kullanarak belirtilen konumda .lnk kısayol dosyası oluşturur.
         private static void CreateShortcut(string shortcutPath, string targetPath, string workingDir, string description)
         {
             var shellType = Type.GetTypeFromProgID("WScript.Shell");
+            // Sistemde WScript.Shell bileşeni bulunamazsa kısayol oluşturmadan metottan çıkar.
             if (shellType == null) return;
             dynamic shell = Activator.CreateInstance(shellType);
             dynamic shortcut = shell.CreateShortcut(shortcutPath);

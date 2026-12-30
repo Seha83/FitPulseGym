@@ -9,32 +9,34 @@ using FitPulse.Entities.DTOs;
 
 namespace FitPulse.UI.Reports
 {
-    /// <summary>
-    /// Tüm FitPulse DevExpress XtraReport PDF raporlarının ortak kurumsal başlık ve altbilgi şablonu.
-    /// </summary>
+    // Tüm FitPulse PDF raporlarına ortak A4 sayfa düzeni, kurumsal üst başlık ve alt bilgi sağlayan soyut temel sınıftır.
     public abstract class FitPulseRaporBase : XtraReport
     {
+        // Alt rapor sınıflarının içerik yerleştireceği başlık, detay ve sayfa altbilgi bantlarını tutar.
         protected DetailBand DetayBand;
         protected ReportHeaderBand BaslikBand;
         protected PageFooterBand AltBilgiBand;
 
+        // Rapor tasarımlarında kullanılan ortak kurumsal renk paletini tanımlar.
         protected static readonly Color Navy = Color.FromArgb(15, 23, 42);
         protected static readonly Color Blue = Color.FromArgb(37, 99, 235);
         protected static readonly Color LightBg = Color.FromArgb(241, 245, 249);
 
+        // Raporun A4 sayfa ayarlarını, kurumsal üst başlık şeridini ve sayfa numaralı alt bilgisini oluşturur.
         protected FitPulseRaporBase(string raporBasligi, string altBaslik)
         {
             PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
             Margins = new System.Drawing.Printing.Margins(45, 45, 40, 45);
             Font = new Font("Segoe UI", 9.5f);
 
+            // Raporun kenar boşluğu, başlık, detay ve alt bilgi bantlarını oluşturur.
             var topMargin = new TopMarginBand { HeightF = 20 };
             var bottomMargin = new BottomMarginBand { HeightF = 20 };
             BaslikBand = new ReportHeaderBand { HeightF = 95 };
             DetayBand = new DetailBand { HeightF = 500 };
             AltBilgiBand = new PageFooterBand { HeightF = 34 };
 
-            // Kurumsal üst şerit
+            // Koyu renkli kurumsal üst başlık panelini oluşturur.
             var headerPanel = new XRPanel
             {
                 BoundsF = new RectangleF(0, 0, 737, 82),
@@ -42,6 +44,7 @@ namespace FitPulse.UI.Reports
                 Borders = BorderSide.None
             };
 
+            // Üst şeride marka adını, rapor başlığını, alt başlığı ve oluşturma tarihini ekler.
             headerPanel.Controls.Add(new XRLabel
             {
                 Text = "FITPULSE GYM MANAGER",
@@ -77,7 +80,7 @@ namespace FitPulse.UI.Reports
 
             BaslikBand.Controls.Add(headerPanel);
 
-            // Alt bilgi
+            // Sayfa alt bilgisine ayırıcı çizgi, resmi belge notu ve sayfa numarası ekler.
             AltBilgiBand.Controls.Add(new XRLine { BoundsF = new RectangleF(0, 2, 737, 2), ForeColor = Color.LightGray });
             AltBilgiBand.Controls.Add(new XRLabel
             {
@@ -96,9 +99,11 @@ namespace FitPulse.UI.Reports
                 TextAlignment = TextAlignment.TopRight
             });
 
+            // Hazırlanan tüm rapor bantlarını belgeye sırayla ekler.
             Bands.AddRange(new Band[] { topMargin, bottomMargin, BaslikBand, DetayBand, AltBilgiBand });
         }
 
+        // Detay bandına vurgulu bir bölüm başlığı şeridi ekler ve sonraki dikey konumu döndürür.
         protected float BolumBasligiEkle(float y, string baslik)
         {
             var lbl = new XRLabel
@@ -116,8 +121,10 @@ namespace FitPulse.UI.Reports
             return y + 32;
         }
 
+        // Detay bandına tek veya iki sütunlu başlık-değer bilgi satırı ekler ve sonraki dikey konumu döndürür.
         protected float BilgiSatiriEkle(float y, string solBaslik, string solDeger, string sagBaslik = null, string sagDeger = null)
         {
+            // Satırın sol yarısına başlık ve değer etiketlerini yerleştirir.
             DetayBand.Controls.Add(new XRLabel
             {
                 Text = solBaslik,
@@ -133,6 +140,7 @@ namespace FitPulse.UI.Reports
                 ForeColor = Color.Black
             });
 
+            // Sağ sütun başlığı verilmişse aynı satırın sağ yarısına ikinci bilgi çiftini ekler.
             if (!string.IsNullOrEmpty(sagBaslik))
             {
                 DetayBand.Controls.Add(new XRLabel
@@ -153,8 +161,10 @@ namespace FitPulse.UI.Reports
             return y + 23;
         }
 
+        // Verilen başlıklar, satırlar ve sütun genişlikleriyle zebra desenli bir rapor tablosu oluşturur.
         protected float TabloEkle(float y, string[] basliklar, List<string[]> satirlar, float[] genislikler)
         {
+            // Kenarlıklı yeni bir rapor tablosu oluşturur ve toplu satır ekleme sürecini başlatır.
             var table = new XRTable
             {
                 BoundsF = new RectangleF(0, y, 737, 26),
@@ -163,6 +173,7 @@ namespace FitPulse.UI.Reports
             };
             table.BeginInit();
 
+            // Koyu zeminli tablo başlık satırını ve tüm başlık hücrelerini oluşturur.
             var headerRow = new XRTableRow { BackColor = Navy, ForeColor = Color.White, Font = new Font("Segoe UI Bold", 8.8f), HeightF = 26 };
             for (int i = 0; i < basliklar.Length; i++)
             {
@@ -176,6 +187,7 @@ namespace FitPulse.UI.Reports
             }
             table.Rows.Add(headerRow);
 
+            // Veri satırlarını tek-çift satır rengiyle tabloya sırayla ekler.
             int idx = 0;
             foreach (var satir in satirlar)
             {
@@ -185,6 +197,7 @@ namespace FitPulse.UI.Reports
                     Font = new Font("Segoe UI", 8.5f),
                     HeightF = 23
                 };
+                // Mevcut satırdaki her bir sütun değerini belirlenen genişlikle hücre olarak ekler.
                 for (int i = 0; i < satir.Length; i++)
                 {
                     row.Cells.Add(new XRTableCell
@@ -198,20 +211,21 @@ namespace FitPulse.UI.Reports
                 table.Rows.Add(row);
             }
 
+            // Tablo oluşturmayı tamamlayıp detay bandına ekler ve tablonun altındaki yeni Y konumunu döndürür.
             table.EndInit();
             DetayBand.Controls.Add(table);
             return y + 28 + (satirlar.Count * 23) + 14;
         }
     }
 
-    /// <summary>
-    /// 1. PDF Raporu: Üye Profil ve Üyelik Sözleşmesi Raporu
-    /// </summary>
+    // Üyenin kişisel bilgilerini, üyelik geçmişini ve sağlık beyanını içeren PDF sözleşme raporudur.
     public class UyeProfilRaporu : FitPulseRaporBase
     {
+        // Verilen üyenin profil bilgilerini, üyelik tablosunu ve imza alanlarını rapora yerleştirir.
         public UyeProfilRaporu(Uye uye)
             : base("ÜYE PROFİL VE ÜYELİK SÖZLEŞMESİ", $"Üye Kodu: {uye.UyeKodu} | {uye.AdSoyad}")
         {
+            // Birinci bölümde üyenin temel kimlik, iletişim ve sağlık bilgilerini yazar.
             float y = 12;
             y = BolumBasligiEkle(y, "1. Kişisel ve İletişim Bilgileri");
             y = BilgiSatiriEkle(y, "Ad Soyad:", uye.AdSoyad, "Üye Kodu:", uye.UyeKodu);
@@ -220,6 +234,7 @@ namespace FitPulse.UI.Reports
             y = BilgiSatiriEkle(y, "Kan Grubu:", uye.KanGrubu, "Fitness Hedefi:", uye.Hedef.ToString());
             y = BilgiSatiriEkle(y, "Sağlık Notu:", uye.SaglikNotu, "Acil İletişim:", $"{uye.AcilDurumKisisi} ({uye.AcilDurumTelefonu})");
 
+            // İkinci bölüm için üyenin tüm üyelik geçmişini tarihe göre sıralı tablo satırlarına dönüştürür.
             y += 10;
             y = BolumBasligiEkle(y, "2. Üyelik Geçmişi");
             var uyelikSatirlar = uye.Uyelikler.OrderByDescending(u => u.BaslangicTarihi).Select(u => new[]
@@ -231,14 +246,17 @@ namespace FitPulse.UI.Reports
                 u.Durum.ToString()
             }).ToList();
 
+            // Üyenin hiç üyelik kaydı yoksa tabloda bilgilendirme satırı gösterir.
             if (!uyelikSatirlar.Any())
                 uyelikSatirlar.Add(new[] { "Kayıtlı üyelik yok", "-", "-", "-", "-" });
 
+            // Hazırlanan üyelik geçmişi satırlarını tablo halinde rapora ekler.
             y = TabloEkle(y,
                 new[] { "Paket Adı", "Başlangıç", "Bitiş", "Net Tutar", "Durum" },
                 uyelikSatirlar,
                 new float[] { 230, 115, 115, 140, 137 });
 
+            // Üçüncü bölümde spor salonu kuralları beyan metnini ve karşılıklı imza alanlarını ekler.
             y = BolumBasligiEkle(y, "3. Spor Salonu Kullanım ve Sağlık Beyanı");
             DetayBand.Controls.Add(new XRLabel
             {
@@ -255,14 +273,14 @@ namespace FitPulse.UI.Reports
         }
     }
 
-    /// <summary>
-    /// 2. PDF Raporu: Resmi Ödeme Tahsilat Makbuzu
-    /// </summary>
+    // Yapılan bir ödemenin resmi tahsilat makbuzunu PDF olarak oluşturan rapor sınıfıdır.
     public class OdemeMakbuzuRaporu : FitPulseRaporBase
     {
+        // Ödeme detaylarını, vurgulanan toplam tutar kutusunu ve imza satırlarını makbuza yerleştirir.
         public OdemeMakbuzuRaporu(Odeme odeme)
             : base("RESMİ TAHSİLAT MAKBUZU", $"Makbuz No: {odeme.MakbuzNo}")
         {
+            // Makbuz numarası, üye, ödeme yöntemi ve paket bilgilerini üst bölümde listeler.
             float y = 14;
             y = BolumBasligiEkle(y, "Tahsilat ve Fatura Detayları");
             y = BilgiSatiriEkle(y, "Makbuz No:", odeme.MakbuzNo, "Ödeme Tarihi:", odeme.OdemeTarihi.ToString("dd.MM.yyyy HH:mm"));
@@ -270,6 +288,7 @@ namespace FitPulse.UI.Reports
             y = BilgiSatiriEkle(y, "Ödeme Yöntemi:", odeme.OdemeYontemi.ToString(), "Tahsil Eden:", odeme.Personel?.AdSoyad ?? "Sistem");
             y = BilgiSatiriEkle(y, "İlgili Paket:", odeme.Uyelik?.Paket?.PaketAdi ?? "Ek Hizmet / PT", "Açıklama:", odeme.Aciklama);
 
+            // Tahsil edilen toplam tutarı yeşil vurgulu belirgin bir kutu içinde gösterir.
             y += 14;
             var tutarKutu = new XRLabel
             {
@@ -285,20 +304,21 @@ namespace FitPulse.UI.Reports
             DetayBand.Controls.Add(tutarKutu);
             y += 80;
 
+            // Makbuzun alt kısmına ödeyen ve tahsil eden imza alanlarını yerleştirir.
             DetayBand.Controls.Add(new XRLabel { Text = "Ödeyen İmza: _____________________", BoundsF = new RectangleF(30, y, 270, 22), Font = new Font("Segoe UI Semibold", 9.5f) });
             DetayBand.Controls.Add(new XRLabel { Text = "Tahsil Eden Kaşe / İmza: _____________________", BoundsF = new RectangleF(390, y, 330, 22), Font = new Font("Segoe UI Semibold", 9.5f) });
             DetayBand.HeightF = y + 40;
         }
     }
 
-    /// <summary>
-    /// 3. PDF Raporu: Aylık Finansal & Operasyonel Özet Raporu
-    /// </summary>
+    // Salonun temel KPI göstergelerini, aylık gelirlerini ve son tahsilatlarını sunan yönetim PDF raporudur.
     public class AylikFinansRaporu : FitPulseRaporBase
     {
+        // İşletme göstergeleri, gelir dağılımı, paket dağılımı ve son 15 ödemeyi rapora yerleştirir.
         public AylikFinansRaporu(DashboardOzetDto ozet, List<Odeme> sonOdemeler)
             : base("AYLIK FİNANSAL VE OPERASYONEL ÖZET RAPORU", "Yönetim Kurulu ve İşletme Performans Çıktısı")
         {
+            // Birinci bölümde üye sayıları, gelirler ve salon doluluk oranı göstergelerini listeler.
             float y = 12;
             y = BolumBasligiEkle(y, "1. Temel İşletme Göstergeleri (KPI)");
             y = BilgiSatiriEkle(y, "Toplam Üye Sayısı:", ozet.ToplamUyeSayisi.ToString(), "Aktif Üyelik:", ozet.AktifUyelikSayisi.ToString());
@@ -306,6 +326,7 @@ namespace FitPulse.UI.Reports
             y = BilgiSatiriEkle(y, "Bu Ayki Gelir:", $"{ozet.BuAykiGelir:N2} ₺", "Genel Toplam Gelir:", $"{ozet.ToplamGelir:N2} ₺");
             y = BilgiSatiriEkle(y, "Bugünkü Giriş:", ozet.BugunkuGirisSayisi.ToString(), "Anlık Doluluk:", $"%{ozet.SalonDolulukOrani:N1}");
 
+            // İkinci bölümde son 6 ayın tahsilat tutarlarını tablo halinde gösterir.
             y += 8;
             y = BolumBasligiEkle(y, "2. Son 6 Aylık Gelir Dağılımı");
             y = TabloEkle(y,
@@ -313,12 +334,14 @@ namespace FitPulse.UI.Reports
                 ozet.AylikGelirler.Select(a => new[] { a.AyEtiketi, $"{a.Tutar:N2} ₺" }).ToList(),
                 new float[] { 420, 317 });
 
+            // Üçüncü bölümde paketlere göre kayıtlı üye sayılarını tablo olarak ekler.
             y = BolumBasligiEkle(y, "3. Üyelik Paketi Dağılımı");
             y = TabloEkle(y,
                 new[] { "Paket Adı", "Kayıtlı Üye Sayısı" },
                 ozet.PaketDagilimi.Select(p => new[] { p.PaketAdi, p.UyeSayisi.ToString() }).ToList(),
                 new float[] { 480, 257 });
 
+            // Dördüncü bölümde en son yapılan 15 ödeme hareketini detaylı tablo halinde sunar.
             y = BolumBasligiEkle(y, "4. Son 15 Tahsilat Hareketi");
             y = TabloEkle(y,
                 new[] { "Makbuz No", "Tarih", "Üye", "Yöntem", "Tutar" },
@@ -336,24 +359,26 @@ namespace FitPulse.UI.Reports
         }
     }
 
-    /// <summary>
-    /// 4. PDF Raporu: Üye Vücut Gelişim, BKİ ve Yapay Zeka Program Karnesi
-    /// </summary>
+    // Üyenin ML.NET bağlılık analizini, vücut ölçümlerini ve son yapay zeka programını içeren karne PDF raporudur.
     public class GelisimVeAiRaporu : FitPulseRaporBase
     {
+        // Üye özeti, kayıp riski analizi, ölçüm tablosu ve son AI program içeriğini rapora yerleştirir.
         public GelisimVeAiRaporu(Uye uye, UyeChurnTahminDto churn)
             : base("VÜCUT GELİŞİM VE YAPAY ZEKA KOÇ KARNESİ", $"Üye: {uye.AdSoyad} ({uye.UyeKodu}) | Hedef: {uye.Hedef}")
         {
+            // Birinci bölümde üyenin temel profil ve hedef bilgilerini yazar.
             float y = 12;
             y = BolumBasligiEkle(y, "1. Üye Özeti & ML.NET Bağlılık Analizi");
             y = BilgiSatiriEkle(y, "Ad Soyad:", uye.AdSoyad, "Yaş / Cinsiyet:", $"{uye.Yas} / {uye.Cinsiyet}");
             y = BilgiSatiriEkle(y, "Fitness Hedefi:", uye.Hedef.ToString(), "Sağlık Notu:", uye.SaglikNotu);
+            // ML.NET kayıp tahmini mevcutsa risk yüzdesi, giriş sıklığı ve aksiyon önerisini ekler.
             if (churn != null)
             {
                 y = BilgiSatiriEkle(y, "ML.NET Kayıp Riski:", $"%{churn.RiskYuzdesi:N1} ({churn.RiskSeviyesiMetin})", "Son 30 Gün Giriş:", $"{churn.Son30GunGiris} gün");
                 y = BilgiSatiriEkle(y, "AI Aksiyon Önerisi:", churn.OnerilenAksiyon);
             }
 
+            // İkinci bölüm için üyenin vücut ölçümlerini en yeniden eskiye doğru tablo satırlarına çevirir.
             y += 8;
             y = BolumBasligiEkle(y, "2. Vücut Ölçüm Geçmişi");
             var olcumSatirlar = uye.VucutOlcumleri.OrderByDescending(v => v.OlcumTarihi).Select(v => new[]
@@ -367,14 +392,17 @@ namespace FitPulse.UI.Reports
                 $"{v.Bmr:N0} kcal"
             }).ToList();
 
+            // Üyenin ölçüm kaydı yoksa tabloya boş durum bilgisini ekler.
             if (!olcumSatirlar.Any())
                 olcumSatirlar.Add(new[] { "Ölçüm yok", "-", "-", "-", "-", "-", "-" });
 
+            // Hazırlanan vücut ölçüm geçmişini tablo halinde rapora yerleştirir.
             y = TabloEkle(y,
                 new[] { "Tarih", "Boy", "Kilo", "Yağ %", "Kas", "BKİ / Durum", "BMR" },
                 olcumSatirlar,
                 new float[] { 90, 75, 85, 75, 85, 217, 110 });
 
+            // Üçüncü bölümde üye için üretilen en güncel yapay zeka programını metin kutusunda gösterir.
             y = BolumBasligiEkle(y, "3. Yapay Zeka Tarafından Üretilen Son Program");
             var sonAi = uye.AiProgramKayitlari.OrderByDescending(a => a.OlusturmaTarihi).FirstOrDefault();
             string aiMetin = sonAi != null

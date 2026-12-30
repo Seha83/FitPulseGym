@@ -6,16 +6,16 @@ using FitPulse.UI.Infrastructure;
 
 namespace FitPulse.UI.Forms
 {
-    /// <summary>
-    /// Rol tabanlı güvenli kullanıcı giriş ekranı (DevExpress XtraForm).
-    /// </summary>
+    // Personel kullanıcı adı ve parolası ile rol tabanlı sistem girişi sağlayan form sınıfıdır.
     public class GirisForm : XtraForm
     {
+        // Giriş formundaki metin kutuları, giriş butonu ve hata etiketi alanlarını tutar.
         private TextEdit _txtKullaniciAdi;
         private TextEdit _txtParola;
         private SimpleButton _btnGiris;
         private LabelControl _lblHata;
 
+        // Giriş penceresinin başlık ve boyut özelliklerini ayarlayıp arayüzü oluşturur.
         public GirisForm()
         {
             Text = "FitPulse Gym Manager — Sistem Girişi";
@@ -26,9 +26,10 @@ namespace FitPulse.UI.Forms
             ArayuzOlustur();
         }
 
+        // Sol taraftaki marka tanıtım panelini ve sağ taraftaki giriş formunu oluşturur.
         private void ArayuzOlustur()
         {
-            // Sol marka paneli
+            // Sol tarafta uygulama logosunu ve temel özelliklerini gösteren koyu renkli marka panelini oluşturur.
             var solPanel = new Panel
             {
                 Dock = DockStyle.Left,
@@ -37,6 +38,7 @@ namespace FitPulse.UI.Forms
                 Padding = new Padding(28, 42, 24, 24)
             };
 
+            // Marka başlığını, alt başlığı, sistem açıklamasını ve öne çıkan özellik listesini hazırlar.
             var lblMarka = new Label
             {
                 Text = "FITPULSE",
@@ -75,7 +77,7 @@ namespace FitPulse.UI.Forms
 
             solPanel.Controls.AddRange(new Control[] { lblMarka, lblAlt, lblAciklama, lblOzellikler });
 
-            // Sağ giriş formu
+            // Sağ tarafta kullanıcı giriş alanlarını barındıran ana paneli oluşturur.
             var sagPanel = new PanelControl
             {
                 Dock = DockStyle.Fill,
@@ -83,6 +85,7 @@ namespace FitPulse.UI.Forms
                 Padding = new Padding(40, 36, 40, 24)
             };
 
+            // Giriş formunun karşılama başlığını ve yönlendirme alt yazısını oluşturur.
             var lblBaslik = new LabelControl
             {
                 Text = "Hoş Geldiniz",
@@ -98,6 +101,7 @@ namespace FitPulse.UI.Forms
             lblAltBaslik.Appearance.Font = new Font("Segoe UI", 9.5f);
             lblAltBaslik.Appearance.ForeColor = Color.Gray;
 
+            // Kullanıcı adı etiketini ve metin giriş kutusunu yapılandırır.
             var lblKAdi = new LabelControl { Text = "Kullanıcı Adı", Location = new Point(40, 118) };
             lblKAdi.Appearance.Font = new Font("Segoe UI Semibold", 9.5f);
 
@@ -110,6 +114,7 @@ namespace FitPulse.UI.Forms
             _txtKullaniciAdi.Properties.NullValuePrompt = "Kullanıcı adınızı girin...";
             _txtKullaniciAdi.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
 
+            // Parola etiketini ve karakterleri gizleyen parola giriş kutusunu yapılandırır.
             var lblParola = new LabelControl { Text = "Parola", Location = new Point(40, 186) };
             lblParola.Appearance.Font = new Font("Segoe UI Semibold", 9.5f);
 
@@ -123,6 +128,7 @@ namespace FitPulse.UI.Forms
             _txtParola.Properties.NullValuePrompt = "Parolanızı girin...";
             _txtParola.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
 
+            // Hatalı giriş durumlarında kırmızı uyarı mesajı gösterecek etiketi oluşturur.
             _lblHata = new LabelControl
             {
                 Text = string.Empty,
@@ -133,12 +139,13 @@ namespace FitPulse.UI.Forms
             _lblHata.Appearance.ForeColor = UiHelper.AccentRose;
             _lblHata.Appearance.Font = new Font("Segoe UI Semibold", 9f);
 
+            // Kimlik doğrulama işlemini tetikleyen ana giriş butonunu oluşturup tıklama olayını bağlar.
             _btnGiris = UiHelper.StilButon("Sisteme Giriş Yap", UiHelper.AccentBlue, 360);
             _btnGiris.Height = 38;
             _btnGiris.Location = new Point(40, 278);
             _btnGiris.Click += (s, e) => GirisIslemiYap();
 
-            // Hızlı Demo Rol Butonları
+            // Test ve sunum kolaylığı için farklı rolleri tek tıkla dolduran hızlı demo butonlarını ekler.
             var lblDemo = new LabelControl
             {
                 Text = "Hızlı Demo Hesapları (Parola: 1234):",
@@ -159,6 +166,7 @@ namespace FitPulse.UI.Forms
             btnAntrenor.Location = new Point(284, 360);
             btnAntrenor.Click += (s, e) => { _txtKullaniciAdi.Text = "antrenor"; _txtParola.Text = "1234"; };
 
+            // Oluşturulan tüm kontrolleri panellere ekler ve Enter tuşunu giriş butonuna bağlar.
             sagPanel.Controls.AddRange(new Control[]
             {
                 lblBaslik, lblAltBaslik, lblKAdi, _txtKullaniciAdi,
@@ -172,10 +180,12 @@ namespace FitPulse.UI.Forms
             AcceptButton = _btnGiris;
         }
 
+        // Girilen kullanıcı adı ve parolayı doğrulayarak başarılı girişte oturumu başlatır.
         private void GirisIslemiYap()
         {
             _lblHata.Text = string.Empty;
             var sonuc = AppContextServices.Auth.GirisYap(_txtKullaniciAdi.Text, _txtParola.Text);
+            // Giriş başarısızsa hata mesajını gösterir ve parola kutusuna tekrar odaklanır.
             if (!sonuc.BasariliMi)
             {
                 _lblHata.Text = sonuc.Mesaj;
@@ -184,6 +194,7 @@ namespace FitPulse.UI.Forms
                 return;
             }
 
+            // Doğrulanan personeli aktif oturum kullanıcısı olarak kaydeder ve formu onaylayarak kapatır.
             AppContextServices.AktifKullanici = sonuc.Veri;
             DialogResult = DialogResult.OK;
             Close();
