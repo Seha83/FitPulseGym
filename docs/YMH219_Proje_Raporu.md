@@ -316,4 +316,4 @@ Proje kaynak kodlarıyla birlikte bağımsız Windows kurulum paketi **`installe
 3. DevExpress WinForms Documentation — *XtraGrid, XtraCharts, XtraGauges, XtraScheduler, XtraReports*: https://docs.devexpress.com/WindowsForms/
 4. Google AI for Developers — *Gemini REST API Reference*: https://ai.google.dev/gemini-api/docs
 5. OpenAI Platform — *Chat Completions API Reference*: https://platform.openai.com/docs/api-reference
-6. Proje GitHub Deposu: *(GitHub'a push ettikten sonra repo bağlantınızı buraya ekleyin)*
+6. Proje GitHub Deposu: https://github.com/Seha83/FitPulseGym
