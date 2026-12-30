@@ -35,7 +35,8 @@ installer/FitPulse.Setup/Payload/
 *.msi
 !installer/README.md
 
-# OS generated files
+# OS & Office temporary files
 Thumbs.db
 Desktop.ini
 .DS_Store
+~$*
